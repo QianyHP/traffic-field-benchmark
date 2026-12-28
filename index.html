@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare reconstructions of current traffic conditions from sparse speed observations on eight real networks.">
+<title>Traffic Field Benchmark</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%0A%20%20%3Cpath%20fill%3D%22%23386edc%22%20d%3D%22M2%2011Q2%202%2011%202H17L14%2017L2%2015Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%232459c9%22%20d%3D%22M20%202H37Q45%202%2046%2010L19%206Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%2376aaf5%22%20d%3D%22M18.5%209L31%2011L29%2021Q24%2019%2016.5%2017.5Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%23ffac39%22%20d%3D%22M34%2011.5L46%2013.5V26L32%2021.5Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%2358b6fc%22%20d%3D%22M2%2019L13%2021L11%2032L2%2034Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%23ff8536%22%20d%3D%22M16%2021.5Q23%2022.5%2028%2025L19%2030L14%2031Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%23ff983f%22%20d%3D%22M2%2037L18%2033L25%2046H11Q2%2046%202%2037Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%23ed5035%22%20d%3D%22M21%2032L32%2026L39%2028L25%2039Z%22/%3E%0A%20%20%3Cpath%20fill%3D%22%23ff7433%22%20d%3D%22M26.5%2041.5L42.5%2029L46%2030V37Q46%2046%2037%2046H29Z%22/%3E%0A%3C/svg%3E">
+<style>:root{
+  color-scheme:light;
+  --ink:#192239;--sub:#596679;--accent:#2049b5;--line:#dfe3ea;--pale:#f5f7fb;
+  --est:#bd4c1c;--bg:#fff;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.52 "Segoe UI",system-ui,-apple-system,"Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1600px;padding-inline:clamp(22px,4.15vw,75px);margin:auto}
+button,select,input{color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+button,select,summary,input[type=range],[data-view],[data-setting],[data-watch],[data-t],[data-site]{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:550;border:0;padding:6px;background:transparent;border-radius:5px;text-align:inherit}
+button:hover:enabled{color:var(--accent);background:#edf2fd}
+button:disabled{opacity:.36;cursor:default}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible,
+[data-setting]:focus-visible{outline:2px solid #2656cf;outline-offset:2px}
+.skip{position:absolute;top:-10rem}.skip:focus{top:0;background:white;z-index:3}
+h1,h2,h3,p{margin:0;text-wrap:pretty}
+h1,h2,h3{font-weight:640;line-height:1.25}
+h1{font-size:clamp(24px,2.15vw,36px);letter-spacing:-.038em}
+h2{font-size:20px;letter-spacing:-.02em}
+h3{font-size:15px}
+:lang(zh-Hans) h1,:lang(zh-Hans) h2{letter-spacing:.005em}
+small,.fine{font-size:12.5px;color:var(--sub)}
+.mast{border-bottom:1px solid var(--line)}
+.topline,.brand,#tabs,.right,.inline,.map-top,.focus-head,.table-head,.subheading,.key,.plotkey{display:flex;align-items:center}
+.topline{min-height:68px;gap:clamp(24px,5vw,96px)}
+.brand{font-family:"Segoe UI",Arial,sans-serif;font-size:26px;letter-spacing:-.04em;white-space:nowrap;color:#17253a;text-decoration:none}
+.brand svg{display:block;width:1.1154em;height:1.1154em;margin-right:.346em;flex:none}
+.brand .word{font-weight:700;letter-spacing:-.045em}
+.brand .light{font-weight:400;margin-left:.23em}
+#tabs{align-self:stretch;gap:clamp(16px,2.1vw,34px)}
+#tabs button{white-space:nowrap;position:relative;color:#556077;font-weight:520;padding:0 1px;height:100%;border-radius:0}
+#tabs button:hover,#tabs button[aria-current=page]{background:none;color:var(--accent)}
+#tabs button[aria-current=page]{font-weight:650}
+#tabs button[aria-current=page]:after{position:absolute;inset:auto 0 -1px;height:3px;content:"";background:var(--accent)}
+.right{margin-left:auto;gap:15px;font-size:13px}
+#share,.subheading>button,#csv,#locate{box-shadow:0 1px 2px #18284909;border:1px solid #cfd6e1;padding:7px 12px;white-space:nowrap}
+#language{font-weight:500}
+#content{min-height:calc(100vh - 180px);outline:none}
+#intro{display:flex;gap:12px;justify-content:space-between;align-items:flex-end;padding:30px 0 25px}
+#intro p{margin-top:7px;color:var(--sub);font-size:14px;max-width:99ch}
+[data-page=map] #controls{border-top:none;padding-bottom:12px}
+[data-page=plots] #intro{align-items:center}
+[data-page=plots] #controls{grid-template-columns:repeat(2,minmax(0,225px))}
+.method-note{font-size:14px;color:#36455d;padding:12px 0;min-height:46px;line-height:1.65;border-bottom:1px solid var(--line);text-wrap:pretty}
+.switch,.switch button{display:inline-flex;align-items:center;justify-content:center}
+.switch{padding:3px;background:#eff1f6;border-radius:8px;gap:2px}
+.switch button{font-size:13px;font-weight:530;line-height:1.5;padding:5px 14px;color:#4f5c72;white-space:nowrap}
+.switch button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #15254d26;font-weight:640}
+.switch button[aria-pressed=false]:hover{background:#e3e7ef;color:var(--ink)}
+#chooseLocation{margin-right:auto}
+.analysis h3{flex-wrap:wrap;row-gap:4px}
+.analysis h3 small,.chart h3 small{font-weight:400}
+
+#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:16px;border-block:1px solid var(--line);padding:15px 0 17px}
+#controls:where(:has(#method)){grid-template-columns:1.05fr 1.65fr 1fr .85fr 1.22fr}
+#controls:where(:has(>label:nth-child(2):last-child)){grid-template-columns:repeat(2,minmax(0,210px))}
+.control{display:grid;min-width:0;gap:5px}
+.control span{font-size:12px;line-height:1.3;font-weight:560;color:var(--sub)}
+select{font-weight:500;border:1px solid #ced5e0;background:#fff;border-radius:6px;min-width:0;padding:5px 9px;height:36px;max-width:100%;text-overflow:ellipsis}
+select:hover{border-color:#8b9fbc}
+#waiting{display:grid;gap:18px;padding:24px 0}
+.placeholder{background:var(--pale);height:110px;border-radius:7px}
+.placeholder+.placeholder{height:clamp(250px,28vw,480px)}
+#notice{position:fixed;z-index:5;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:6px;background:#172039;color:white;text-align:center;max-width:min(590px,90vw);width:max-content}
+#error{padding:20px 0;color:#8f2e22;overflow-wrap:anywhere}
+#pane[inert]{opacity:.58}
+.map-top,.focus-head,.table-head{justify-content:space-between;gap:15px;flex-wrap:wrap}
+.map-top{min-height:64px;padding:12px 0;font-size:13px}
+.case{font-weight:530}
+.case i{font-style:normal;color:#abb4c3;padding:0 7px}
+.inline{gap:14px;flex-wrap:wrap}
+.inline .control{display:flex;align-items:center;gap:7px}
+.inline select,.inline #locate{font-size:13px;height:31px;padding:4px 8px}
+.mapstrip,.grid-scroll{overflow-x:auto;scrollbar-width:thin}
+#maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tile{min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cap{display:flex;padding:10px 11px;align-items:baseline;justify-content:space-between;gap:4px;background:#f7f8fb;border-bottom:1px solid #e8eaf0;font-size:13px;white-space:nowrap}
+.cap b{font-weight:600}
+.cap small{font-size:11.5px}
+canvas{display:block;touch-action:none;width:100%;aspect-ratio:var(--ratio);height:auto;cursor:crosshair}
+canvas:focus-visible{outline-offset:-3px}
+canvas.drag{cursor:grabbing}
+#transport,.zoom,.legends,.legends>span{display:flex;gap:9px;align-items:center}
+#transport{padding:16px 0 10px;line-height:1}
+#transport button{min-width:29px;min-height:31px}
+#transport #play{background:#214ab8;color:#fff;height:34px;min-width:85px;gap:5px;font-size:13px}
+#play svg{fill:currentColor}
+#transport #play:hover{background:#173682}
+.divider{display:block;width:1px;height:22px;background:var(--line);margin:0 7px}
+#rate{height:30px;font-size:13px;border-color:var(--line);padding:3px 6px}
+#clock{font-weight:570;min-width:83px;text-align:center;font-size:13px}
+#frame{flex:1;margin:0;padding:0;appearance:none;height:26px;min-width:50px;background:transparent}
+#frame::-webkit-slider-runnable-track{height:4px;border-radius:5px;background:linear-gradient(to right,var(--accent) 0 var(--filled),#dae0eb var(--filled) 100%)}
+#frame::-webkit-slider-thumb{appearance:none;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--accent);width:11px;height:11px;margin-top:-3.5px}
+#frame::-moz-range-track{height:4px;background:#dae0eb}
+#frame::-moz-range-progress{background:var(--accent);height:4px}
+#frame::-moz-range-thumb{background:white;border:2px solid var(--accent)}
+.zoom{gap:3px}.zoom button{font-size:19px}
+#scale{font-size:12px;text-align:center;min-width:38px}
+.legends{gap:12px 30px;flex-wrap:wrap;font-size:12px;padding:5px 0 18px;color:var(--sub);position:relative}
+.legends i{font-style:normal}
+.legends b{width:84px;height:7px;border-radius:2px}
+.legends details{margin-left:auto}
+summary{font-weight:530;color:var(--accent);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:16px;margin-left:10px}
+details[open] summary:after{content:"−"}
+.legends details[open]{width:100%}
+.legends details[open] summary{text-align:right}
+.legends p{max-width:100ch;margin:6px 0}
+.numbers{display:flex;align-items:center;flex-wrap:wrap;gap:15px;justify-content:space-between;padding:17px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.numbers span{display:block;font-size:12px;color:var(--sub)}
+.numbers strong{font-size:20px;font-weight:590;letter-spacing:-.018em}
+.numbers button{color:var(--accent);gap:2px}
+@media(max-width:650px){
+  .numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .numbers strong{font-size:17px}
+  .numbers button{width:max-content;padding:0}
+}
+.focus-head{padding:26px 0 10px;justify-content:flex-start}
+.focus-head .inline:last-child{margin-left:auto;gap:18px}
+.focus{border-top:1px solid var(--line)}
+.focus+.focus{margin-top:18px}
+.focus .analysis{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 4%;padding:14px 0}
+.focus .cols-3{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2%}
+.trends{display:contents}
+.trace svg{cursor:crosshair}
+.focus h3{font-size:15px;min-height:24px}
+#netDetail{font-size:13px;color:var(--sub)}
+@media(max-width:1050px){
+.focus .cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.focus .cols-3 .scatter{grid-column:1/-1;width:48%;justify-self:center}
+}
+@media(max-width:720px){
+.focus .analysis{grid-template-columns:minmax(0,1fr);gap:16px}
+.focus .cols-3 .scatter{width:100%}
+.focus-head .inline:last-child{margin-left:0}
+}
+.focus-head .inline{max-width:100%}
+.source{font-size:12.5px;color:var(--sub)}
+#direction{max-width:min(480px,66vw)}
+.analysis,.charts{display:grid;grid-template-columns:1.22fr 1fr;gap:4%;padding:23px 0 13px}
+.analysis h3,.chart h3{display:flex;gap:15px;align-items:center}
+.key,.plotkey{font-size:12px;color:var(--sub);gap:6px;font-weight:400}
+.key:before,.plotkey span:before{content:"";width:15px;height:2px;background:var(--key,#254eb0);display:inline-block}
+.estimate{--key:#c45526}
+.plot{display:block;width:100%;height:auto;font-size:12px;fill:#4a576d;overflow:visible}
+.analysis p,.explain p{font-size:13px;line-height:1.65;color:var(--sub)}
+.source{margin-top:22px}
+.source a,#credits button{color:inherit}
+#credits{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--sub);padding-block:24px;margin-top:32px;border-top:1px solid var(--line)}
+.table-head,.subheading{padding:25px 0 15px}
+.table-head span{font-weight:400;letter-spacing:0;font-size:13px;color:var(--sub)}
+.table-head h2 span{padding-left:9px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid #e6e9ef;padding:11px 14px;line-height:1.5}
+th:first-child{text-align:left}
+th{font-weight:550}
+thead th{background:var(--pale);font-size:12px;color:#47546b}
+table button{padding:0}
+thead button[aria-pressed=true],tbody tr[data-site] button,tr[data-watch] button{color:var(--accent)}
+tbody tr:hover{background:#f6f8fc}
+tbody svg{vertical-align:middle}
+tbody td.best{font-weight:700;color:var(--accent)}
+.rank{display:inline-block;width:31px;color:var(--sub);font-weight:400;font-size:12px}
+.explain{margin-top:14px}
+.explain p{margin-top:8px;max-width:98ch}
+.explain .grid-scroll{max-width:650px;margin-block:14px}
+.fine{margin-top:13px}
+.subheading.plots{gap:20px;flex-wrap:wrap}
+.plots .control{min-width:clamp(165px,17vw,260px)}
+.plots>button{margin-left:auto}
+.plotkey{gap:20px;flex-wrap:wrap}
+.plotkey span:before{margin:0 6px 4px 0}
+.charts{grid-template-columns:1fr 1fr;gap:32px}
+.chart{min-width:0}
+.chart h3{margin-bottom:10px}
+.chart small{display:block}
+.chart button{display:block;text-align:right;font-size:12px}
+.chart table :is(td,th){padding:6px}
+
+.story{display:grid;grid-template-columns:1fr 2fr;gap:40px;padding:32px 0}
+.feature{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center;padding:clamp(32px,3.3vw,56px) 0}
+.statement h1{font-size:clamp(32px,3.56vw,56px);font-weight:700;line-height:1.17;letter-spacing:-.045em}
+:lang(zh-Hans) .statement h1{font-size:clamp(34px,3.95vw,60px);letter-spacing:-.025em;line-height:1.26}
+.statement p{max-width:48ch;margin-top:20px;line-height:1.75;font-size:clamp(15px,1.3vw,18px);color:#384862}
+:lang(zh-Hans) .statement p{max-width:29em}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px;margin-top:28px}
+.actions button{padding:11px 0;color:#293555;font-weight:590}
+.actions button:hover{color:#214eb3;background:none}
+.actions .primary{padding-inline:20px;background:#182641;color:white;border-radius:7px}
+.actions .primary svg{fill:currentColor;width:14px;height:14px}
+.actions .primary:hover{background:#284389;color:#fff}
+.example{width:100%;max-width:550px;margin:0 auto}
+#sample{display:grid;grid-template-columns:1fr 9% 1fr;align-items:center;justify-items:center;width:100%;padding:0;text-align:center;gap:0;cursor:pointer}
+#sample:hover{color:var(--accent);background:none}
+#sample span{min-width:0;width:100%}
+#sample canvas{aspect-ratio:1550/2170;width:100%;pointer-events:none;background:#f4f6f9;display:block;border-radius:4px}
+#sample.ready canvas{background:#fff}
+#sample svg{width:26px;height:26px;stroke:#788399;stroke-width:1.4}
+.question{border-top:1px solid var(--line)}
+#protocol{padding-top:20px;scroll-margin-top:20px}
+.dataset-source{color:#214ec6;text-decoration:underline;text-decoration-color:#b4c7f2;text-underline-offset:3px}
+.dataset-source:hover{text-decoration-color:currentColor}
+.journey{padding:26px 0 32px;border-block:1px solid var(--line)}
+.roadmap{display:grid;grid-template-columns:2fr 1fr 3fr;margin-top:18px}
+.phase h3{font-size:12.5px;color:#364459;font-weight:590}
+.phase:nth-child(2) h3{color:#244caf}
+.phase ol{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));list-style:none;margin:10px 0 0;padding:0}
+.phase li{font-size:14px;color:#263651;padding:17px 17px 0 0;position:relative;line-height:1.45;text-wrap:pretty}
+.phase li:before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px solid #8491a5}
+.phase li:after{content:"";width:7px;height:7px;position:absolute;top:-4px;left:0;border-radius:50%;border:1px solid #455670;background:#455670}
+.phase:nth-child(2) li:after{background:#2355be;border-color:#2355be;box-shadow:0 0 0 4px #e3eafc}
+.phase:nth-child(n+2) li:before{border-color:#b6c0cf;border-top-style:dashed}
+.phase:last-child li:after{background:white;border-color:#8393a9}
+.phase:last-child li:last-child:before{display:none}
+.story p{max-width:82ch;font-size:15px;line-height:1.72;color:#455268}
+.story p+p{margin-top:10px}
+.heat{font-variant-numeric:tabular-nums;font-size:12px;text-align:center;border-collapse:separate;border-spacing:2px;min-width:975px}
+.heat :is(th,td){padding:0;text-align:center;border:0}
+.heat thead th{padding-block:7px}
+.heat :is(td,th):nth-child(n+2):nth-child(-n+6),.heat thead tr:first-child th:nth-child(2),.heat thead tr:last-child th:first-child{--wash:#95baf1;--deep:#2555a2}
+.heat tbody td:nth-child(n+7):nth-child(-n+11),.heat thead tr:first-child th:nth-child(3),.heat thead tr:last-child th:nth-child(n+6):nth-child(-n+10){--wash:#80cbbf;--deep:#006f67}
+.heat tbody td:nth-child(n+12),.heat thead tr:first-child th:nth-child(4),.heat thead tr:last-child th:nth-child(n+11){--wash:#ffb37e;--deep:#ae461a}
+.heat thead th:not([rowspan]){background:color-mix(in srgb,var(--wash) 18%,white);color:var(--deep)}
+.heat thead th[colspan]{font-size:14px;font-weight:650}
+.heat tbody td:is(:nth-child(7),:nth-child(12),:last-child),.heat thead tr:first-child th:nth-child(n+3),.heat thead tr:last-child th:is(:nth-child(6),:nth-child(11)){border-left:10px solid white}
+.heat thead th[rowspan]:last-child{background:white}
+.fits .plot{font-size:13px}
+.fits h3 b{font-size:18px;font-weight:700}
+.fits .chart h3 small{margin-left:auto;color:#58677e;font-size:13px}
+.heat :is(tbody th,thead th[rowspan]:first-child){position:sticky;left:0;padding:6px 10px;text-align:left;background:#fff;z-index:1;white-space:nowrap}
+.heat td button{font-size:12px;font-weight:460;border-radius:2px;width:100%;height:100%;min-height:32px;padding:6px 4px;background:color-mix(in srgb,var(--wash) var(--tone),#f8f9fb)}
+.heat td button.first{background:var(--deep);font-weight:640;color:#fff}
+.heat td button:hover{box-shadow:inset 0 0 0 2px #1b2e5e}
+.heat td:last-child{font-weight:640;padding:0 7px}
+.fits .chart:only-child{grid-column:1/-1;max-width:825px;width:100%;margin:auto}
+.fits .chart h3{align-items:baseline}
+.about .explain{margin:0 0 30px}
+.about table{white-space:normal;font-size:13px;margin-top:18px}
+.about tbody :is(th,td){text-align:left;min-width:120px}
+.about thead th{text-align:left}
+.about td:last-child{min-width:290px;width:46%}
+@media(min-width:821px) and (max-height:805px){
+  .topline{min-height:56px}
+  #intro{padding:17px 0}
+  #intro h1{font-size:24px}
+  #intro p{margin-top:5px}
+  #controls{padding:10px 0 12px}
+  .map-top{min-height:46px;padding:8px 0}
+  #transport{padding:12px 0 7px}
+  .legends{padding:4px 0 11px}
+  .wrap{max-width:calc(100vh * 3.6 - 1110px);min-width:min(100%,1140px)}
+}
+@media(max-width:1200px){
+  .topline{gap:28px}#tabs{gap:18px}
+  #maps{gap:7px}.cap{padding:8px;font-size:12px}
+  .right{gap:4px}#controls{gap:10px}
+  .cap{flex-direction:column;gap:2px}
+}
+@media(max-width:1040px){
+  .wrap{padding-inline:22px}
+  #share span{display:none}
+  .topline{gap:18px}
+  #tabs{gap:13px;font-size:13px}
+  .brand{font-size:20px}
+  #controls:where(:has(#method)){grid-template-columns:1fr 1.5fr 1fr .8fr 1.12fr}
+  #controls select{font-size:13px;padding-inline:6px}
+  .feature{gap:3%}.statement h1{font-size:clamp(29px,3.6vw,36px)}
+  .actions{gap:12px}.actions .primary{padding-inline:14px}
+  .phase li{font-size:13px}
+}
+@media(max-width:820px){
+  .topline{display:grid;grid-template-areas:"brand actions" "menu menu";grid-template-columns:auto auto;gap:0;padding-top:9px}
+  .brand{grid-area:brand;font-size:21px}#tabs{grid-area:menu;justify-content:space-between;height:44px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.right{grid-area:actions}
+  #tabs button[aria-current=page]:after{bottom:0}
+  #intro{padding:20px 0 17px}#intro p{font-size:13px}
+  .analysis,.charts,.story,.feature{grid-template-columns:1fr;gap:17px}
+  .feature{gap:25px;padding:28px 0}
+  .feature br{display:none}
+  .statement h1 br:after{content:" "}
+  .statement p{max-width:none;margin-top:12px}
+  .statement .actions{margin-top:16px}
+  .example{max-width:455px}
+  .roadmap{grid-template-columns:1fr;gap:18px}
+  .phase{display:grid;grid-template-columns:98px 1fr;align-items:baseline}
+  .phase ol{grid-template-columns:1fr;margin:0;gap:0}
+  .phase li{padding:3px 0 9px 21px;font-size:14px}
+  .phase li:last-child{padding-bottom:0}
+  .phase li:before{border:0;border-left:1px solid #abb4c4;left:4px;top:10px;bottom:-12px}
+  .phase li:last-child:before{display:none}
+  .phase li:after{top:9px}
+  .phase:nth-child(n+2) li:before{border-left-style:dashed}
+  .phase h3{font-size:14px}
+  .about .story p{font-size:14px}
+  #maps{min-width:835px}
+  .mapstrip{scroll-snap-type:x proximity}
+  .tile{scroll-snap-align:start}
+  #controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mapstrip:not(.zoomed) canvas{touch-action:pan-x pan-y}
+  #transport{flex-wrap:wrap}
+  #transport .divider{display:none}
+  .zoom{margin-left:auto}
+  #transport #frame{min-width:24%}
+  .legends{gap:9px 20px}
+  .story{padding:23px 0}
+  .map-top{gap:10px}
+  th,td{padding:9px 10px}
+  table{font-size:13px}
+}
+@media(max-width:600px){
+  .wrap{padding-inline:16px}
+  .brand{font-size:clamp(15px,4.7vw,20px)}
+  #tabs{gap:12px;font-size:12.5px}
+  #share{box-shadow:none;border:0;padding-inline:4px}
+  .right{font-size:12px}
+  #intro h1{font-size:22px}
+  .switch button{font-size:12.5px;padding:5px 11px}
+  [data-page=plots] #intro{align-items:start;flex-direction:column}
+  [data-page=plots] #controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feature h1,:lang(zh-Hans) .statement h1{font-size:clamp(25px,7.3vw,31px);line-height:1.3}
+  .feature p,.method-note{font-size:13.5px}
+  .feature .actions{gap:15px}
+  #sample svg{width:19px;height:19px}
+  #tabs{gap:13px}
+  .heat th:first-child{min-width:0}
+  .focus-head{gap:10px}
+  #controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+  #controls .control:last-child:nth-child(odd){grid-column:span 2}
+  #controls select{width:100%}
+  .case{font-size:12px}.case i{padding:0 4px}
+  #intro:has(#csv){align-items:start;flex-direction:column}
+  select{font-size:13px}
+  .inline,.map-top{gap:9px}
+  .inline select{padding:2px;height:31px}
+  .inline .control{gap:3px}
+  .cap{flex-direction:row;gap:0}
+  #maps{min-width:calc(5 * min(62vw,220px) + 32px)}
+  #transport{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:10px 3px;padding:12px 0}
+  #transport #play{min-width:66px}
+  #transport .zoom{grid-column:2/5}
+  #transport #clock{min-width:68px;font-size:12px}
+  #transport #rate{justify-self:start}
+  #transport #framepng{justify-self:end}
+  .legends{gap:6px 16px}.legends b{width:59px}
+  .plots .control{min-width:0}
+  .subheading.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+  .plotkey{grid-column:1/-1}
+  .plots>button{margin-left:0;width:fit-content}
+  th:first-child{position:sticky;left:0;background:white;z-index:1}
+  th:first-child{min-width:110px;max-width:148px;white-space:normal}
+  .chart th:first-child{min-width:0}
+  .rank{width:20px}
+  .about tbody :is(th,td){min-width:80px}
+  .about td:last-child{min-width:180px}
+  #credits{font-size:12px}
+}</style>
+</head>
+<body data-source="static" data-replays="20181101,hk">
+<div id="console">
+  <a href="#content" id="skip" class="skip">Skip to results</a>
+  <header class="mast">
+    <div class="wrap topline">
+      <a class="brand" href="?" aria-label="Traffic Field Benchmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <path fill="#386edc" d="M2 11Q2 2 11 2H17L14 17L2 15Z"/>
+  <path fill="#2459c9" d="M20 2H37Q45 2 46 10L19 6Z"/>
+  <path fill="#76aaf5" d="M18.5 9L31 11L29 21Q24 19 16.5 17.5Z"/>
+  <path fill="#ffac39" d="M34 11.5L46 13.5V26L32 21.5Z"/>
+  <path fill="#58b6fc" d="M2 19L13 21L11 32L2 34Z"/>
+  <path fill="#ff8536" d="M16 21.5Q23 22.5 28 25L19 30L14 31Z"/>
+  <path fill="#ff983f" d="M2 37L18 33L25 46H11Q2 46 2 37Z"/>
+  <path fill="#ed5035" d="M21 32L32 26L39 28L25 39Z"/>
+  <path fill="#ff7433" d="M26.5 41.5L42.5 29L46 30V37Q46 46 37 46H29Z"/>
+</svg><span class="word">Traffic Field</span> <span class="light">Benchmark</span></a>
+      <nav id="tabs"></nav>
+      <div class="right"><button id="language" type="button"></button><button id="share" type="button"></button></div>
+    </div>
+  </header>
+  <main class="wrap" id="content" tabindex="-1">
+    <div id="intro"></div>
+    <div id="controls"></div>
+    <p id="methodNote" class="method-note" role="status" aria-atomic="true" hidden></p>
+    <div id="notice" role="status" hidden></div>
+    <div id="error" role="alert" hidden></div>
+    <div id="waiting" aria-busy="true"><div class="placeholder"></div><div class="placeholder"></div></div>
+    <div id="pane"></div>
+  </main>
+  <footer class="wrap" id="credits"></footer>
+</div>
+<noscript>Enable JavaScript to use the interactive benchmark. 请启用 JavaScript 查看交通状态重建实验。</noscript>
+<script>"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// The one reporting period for each network. A development day is a single-site review only.
+const sites=["20181101","hk","chicago","metr","04","08","bay","sea"];
+const colors=["#a0292a","#e57931","#e6bf79","#7799d5","#183e97"], errors=["#cddaf8","#858ee4","#6740ac","#370d56"];
+const changes=["#a82b36","#e98a48","#cdd2dc","#698bce","#1e3f99"],buses=["#c6d9fe","#7f9bda","#16357b"];
+const fmt=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):"—",num=x=>Number.isFinite(x)?x.toLocaleString("en-US"):"—",sign=(x,n=2)=>(x>0?"+":"")+fmt(x,n);
+const clip=(x,a,b)=>Math.max(a,Math.min(b,x)),mean=a=>a.length?a.reduce((u,v)=>u+v,0)/a.length:NaN;
+const valid=Number.isFinite, fidx=k=>"vkq".indexOf(k), isAth=s=>s==="20181030"||s==="20181101";
+
+const opt=(a,x)=>a.map(([k,v,off])=>'<option value="'+esc(k)+'"'+(String(k)===String(x)?" selected":"")+(off?" disabled":"")+'>'+esc(v)+'</option>').join("");
+const set=(id,a,x)=>$(id).innerHTML=opt(a,x);
+const label=(id,t)=>$(id).textContent=t;
+const region=(id,t)=>{$(id).hidden=!t;label(id,t)};
+
+const xspan=(d,i)=>d.spans.find(r=>i>=r.first&&i<=r.last);
+
+const shapeKey=s=>s.style+"_"+s.pct+"_"+s.rep;
+const isHere=(r,s)=>r.style===s.style&&Number(r.pct)===s.pct&&r.scope===s.scope;
+const score=(p,s,k=s.method)=>p.scores.find(r=>r.method===k&&isHere(r,s));
+const active=(d,s)=>d.designs.find(r=>shapeKey(r)===shapeKey(s));
+
+let UI,app,state,data,revision=0,timer,loading=false,drag=null;
+const cache=new Map(),layers=new Map(),rasters=new Map();
+async function get(url,type="json"){
+  if(cache.has(url)){const p=cache.get(url);cache.delete(url);cache.set(url,p);return p}
+  const promise=fetch(url).then(r=>{
+    if(!r.ok)throw Error("Replay unavailable · "+r.status+" · "+url);
+    return type==="json"?r.json():r.arrayBuffer().then(a=>new Float32Array(a));
+  });
+  cache.set(url,promise);
+  if(cache.size>9) cache.delete(cache.keys().next().value);
+  try{return await promise}catch(e){cache.delete(url);throw e}
+}
+
+function truth(t,i,j=fidx(state.field),source=data){return source.y[(t*source.d.n+i)*(3+source.d.aux)+j]}
+function estimate(t,i,j=fidx(state.field),source=data){
+  const col=source.inv[i];
+  // The original archive has a padding column for k. Compact v,q series do not.
+  const offset=source.stride===2?(j===2?1:j===0?0:-1):j;
+  return col<0||offset<0||offset>=source.stride?NaN:source.a[(t*source.m.hidden.length+col)*source.stride+offset];
+}
+
+/* Geographic layers use the archived metric coordinates. Pixel offsets separate directions only on screen. */
+function geometry(d){
+  const [l,r,b,t]=d.box;
+  const norm=([x,y])=>[(x-l)/(r-l),(t-y)/(t-b)];
+  const points=a=>a.map(line=>line.map(norm));
+  const lines=points(d.lines),base=points(d.base),actual=d.actual?points(d.actual):lines;
+  const center=a=>a.length===2?[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2]:a[Math.floor(a.length/2)];
+  const groups=new Map();
+  d.group.forEach((id,i)=>{if(!groups.has(id))groups.set(id,[]);groups.get(id).push(i)});
+  const offset=d.ids.map((_,i)=>{
+    const a=groups.get(d.group[i]);
+    return lines[i].length===1&&a.every(j=>Math.hypot(...lines[j][0].map((v,k)=>v-lines[i][0][k]))<.0001)?a.indexOf(i)-(a.length-1)/2:0
+  });
+  return {norm,points,lines,base,actual,center,groups,offset,box:[r-l,t-b]}
+}
+function view(x,y,w,h){return [w*(.5+(x-state.x)*state.z),h*(.5+(y-state.y)*state.z)]}
+function roadXY(i,w,h){
+  const g=data.geom;
+  return g.actual[i].map(([x,y],j)=>{
+    let [a,b]=view(x,y,w,h);
+    if(data.d.actual){a+=w*(g.lines[i][j][0]-x);b+=h*(g.lines[i][j][1]-y)}
+    if(g.offset[i])a+=g.offset[i]*Math.min(7,4.2+state.z*.2);
+    return [a,b]
+  })
+}
+function ink(g,line,color,width){
+  if(!line.length)return;
+  g.beginPath();
+  if(line.length===1){g.arc(line[0][0],line[0][1],width*.55,0,Math.PI*2);g.fillStyle=color;g.fill();return}
+  g.moveTo(...line[0]);for(let i=1;i<line.length;i++)g.lineTo(...line[i]);
+  g.lineWidth=width;g.strokeStyle=color;g.stroke()
+}
+function gradient(palette){
+  const rgb=palette.map(s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)));
+  return Array.from({length:256},(_,i)=>{
+    const t=i/255*(rgb.length-1),lo=Math.min(rgb.length-2,Math.floor(t));
+    return "rgb("+rgb[lo].map((u,k)=>Math.round(u+(rgb[lo+1][k]-u)*(t-lo))).join(",")+")"
+  })
+}
+const ramps=[colors,errors,changes,buses].map(gradient);
+const ramp=(v,max,k=0)=>ramps[k][clip(Math.round(255*v/max),0,255)];
+async function detailMap(){
+  const d=data.d;
+  if(UI.static||d.track||data.geom.fine||state.view!=="map")return;
+  try{
+    const x=await get(data.base+"detail.json.gz");
+    if(d!==data.d||loading||state.view!=="map")return;
+    data.geom.fine=data.geom.points(x);layers.clear();UI.paint()
+  }catch{if(data?.d===d)region("notice",UI.mapNote)}
+}
+function baseLayer(w,h,dpr){
+  const key=[state.x,state.y,state.z,w,h,dpr].join();
+  if(layers.has(key))return layers.get(key);
+  const el=document.createElement("canvas");
+  el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);
+  const g=el.getContext("2d");
+  g.scale(dpr,dpr);g.fillStyle="#fff";g.fillRect(0,0,w,h);g.lineCap="round";g.lineJoin="round";
+  const {base,fine}=data.geom;
+  const layer=state.z>2&&fine?fine:base;
+  g.beginPath();
+  for(const line of layer){
+    let first=true;
+    for(const [x,y] of line){
+      const a=view(x,y,w,h);if(first)g.moveTo(...a);else g.lineTo(...a);first=false
+    }
+  }
+  g.lineWidth=state.z>2?.8:.67;g.strokeStyle="#d9e2e9";g.stroke();
+  if(layers.size>=4)layers.clear();
+  layers.set(key,el);return el
+}
+function drawTracks(g,w,h,t){
+  const r=data.track.rows[t-data.track.first];
+  if(!rasters.has(t)){
+    const [a,b]=data.d.track,el=document.createElement("canvas");
+    el.width=a;el.height=b;
+    const p=el.getContext("2d"),z=atob(r.pixels);
+    for(let k=0;k<z.length;k+=3){
+      const code=z.charCodeAt(k)+(z.charCodeAt(k+1)<<8)+(z.charCodeAt(k+2)<<16),j=code&262143;
+      p.fillStyle=ramp(code>>18,data.d.vlim[0]);p.fillRect(j%a,Math.floor(j/a),1,1)
+    }
+    if(rasters.size>6)rasters.delete(rasters.keys().next().value);
+    rasters.set(t,el)
+  }
+  const [x,y]=view(0,0,w,h);g.imageSmoothingEnabled=state.z<2;
+  g.drawImage(rasters.get(t),x,y,w*state.z,h*state.z)
+}
+function pointColor(panel,i,frame=state.frame){
+  const {d,use,inv}=data,k=fidx(state.field);
+  const v=truth(frame,i,0),a=truth(frame,i,k),b=estimate(frame,i,k);
+  const ok=use[i]===1;
+  if(panel===0)return d.actual?[truth(frame,i,3),8,3]:[v-d.mean[i]+30,60,2];
+  if(panel===1)return [a,d.vlim[k],0];
+  if(panel===2)return inv[i]<0?[v,d.vlim[0],0]:null;
+  if(!ok)return null;
+  if(panel===3)return [b,d.vlim[k],0];
+  return [Math.abs(a-b),d.elim[k],1]
+}
+function estimateWidth(p,i,w){
+  return p===3&&!valid(truth(state.frame,i))?w*.52:w
+}
+function drawPanel(g,w,h,p,dpr){
+  const {d,idx,geom}=data,t=state.frame;
+  g.drawImage(baseLayer(w,h,dpr),0,0,w,h);g.lineCap="round";g.lineJoin="round";
+  if(!p&&d.track)drawTracks(g,w,h,t);
+  else{
+    const width=(d.track?3.4:d.actual?2.35:3.6)*clip(w/230,.78,1.25)*Math.min(2.2,Math.pow(state.z,.38));
+    const order=[[],[],[]];
+    for(let i=0;i<d.n;i++){
+      const line=roadXY(i,w,h),a=geom.center(line),val=pointColor(p,i);
+      if(a[0]<-100||a[0]>w+100||a[1]<-100||a[1]>h+100){
+        if(line.length===1)continue
+      }
+      order[!val?0:valid(val[0])?2:1].push([line,a,val,i]);
+    }
+    for(let j=0;j<3;j++)for(const [line,pt,val,i] of order[j]){
+      if(j===0){ink(g,line,"#e1e7ec",width*.66);continue}
+      if(j===1){ink(g,line,"#8499a7",width*.83);continue}
+      const [n,max,k]=val;
+      if(p===2)ink(g,line,"#ffffff",width+1.7);
+      ink(g,line,ramp(n,max,k),estimateWidth(p,i,width));
+      if((n<0||n>max)&&k!==2){
+        const [x,y]=pt;g.strokeStyle="#152838";g.lineWidth=.9;g.beginPath();g.moveTo(x-1.8,y);g.lineTo(x+1.8,y);
+        if(n>max){g.moveTo(x,y-1.8);g.lineTo(x,y+1.8)}
+        g.stroke()
+      }
+
+    }
+  }
+
+  const xy=geom.center(roadXY(idx,w,h));
+  g.beginPath();g.arc(...xy,6.6,0,Math.PI*2);g.strokeStyle="#fff";g.lineWidth=3.1;g.stroke();
+  g.strokeStyle="#112d41";g.lineWidth=1.45;g.stroke()
+}
+function stats(t=state.frame){
+  const {d,targets,m}=data;
+  let n=0,v=0,se=0,ae=0,bias=0;
+  for(let i=0;i<d.n;i++)n+=valid(truth(t,i));
+  for(const i of m.visible)v+=valid(truth(t,i,0));
+  let count=0;
+  for(const i of targets){
+    const e=estimate(t,i)-truth(t,i);
+    if(valid(e)){se+=e*e;ae+=Math.abs(e);bias+=e;count++}
+  }
+  return {n,v,count,targets:targets.length,rmse:Math.sqrt(se/count),mae:ae/count,bias:bias/count}
+}
+
+function zoom(z,a=.5,b=.5){
+  z=clip(z,1,24);
+  const change=1/state.z-1/z;
+  state.x=z===1?.5:clip(state.x+(a-.5)*change,0,1);
+  state.y=z===1?.5:clip(state.y+(b-.5)*change,0,1);
+  state.z=z;UI.sync();if(z>2)detailMap();UI.paint()
+}
+function locate(){
+  [state.x,state.y]=data.geom.center(data.geom.actual[data.idx]);zoom(Math.max(4,state.z))
+}
+function pick(x,y,w,h){
+  let best=Infinity,id=-1;
+  for(let i=0;i<data.d.n;i++){
+    const line=roadXY(i,w,h);
+    for(let j=0;j<line.length;j++){
+      const [a,b]=line[j],[c,d]=line[j+1]||line[j];
+      const u=c-a,v=d-b,t=clip(((x-a)*u+(y-b)*v)/(u*u+v*v||1),0,1);
+      const dist=(x-a-u*t)**2+(y-b-v*t)**2;
+      if(dist<best){best=dist;id=i}
+    }
+  }
+  if(best<16**2)selectDirection(id)
+}
+function selectDirection(i){
+  if(i<0||loading)return;
+  state.direction=data.d.ids[i];data.idx=i;$("direction").value=state.direction;
+  UI.sync(true);UI.drawTime();UI.paint()
+}
+function bindMap(el){
+  el.onwheel=e=>{
+    e.preventDefault();
+    const b=el.getBoundingClientRect();
+    zoom(state.z*Math.exp(clip(-e.deltaY*.002,-.6,.6)),(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)
+  };
+  el.onpointerdown=e=>{
+    if(e.button!==0||drag||loading)return;
+    el.setPointerCapture(e.pointerId);
+    drag={el,id:e.pointerId,px:e.clientX,py:e.clientY,x:state.x,y:state.y,moved:false}
+  };
+  el.onpointermove=e=>{
+    if(drag?.el!==el||drag.id!==e.pointerId)return;
+    const a=e.clientX-drag.px,b=e.clientY-drag.py;
+    if(Math.hypot(a,b)>4)drag.moved=true;
+    if(drag.moved){
+      el.classList.add("drag");
+      state.x=clip(drag.x-a/(state.z*el.clientWidth),0,1);
+      state.y=clip(drag.y-b/(state.z*el.clientHeight),0,1);
+      UI.paint()
+    }
+  };
+  el.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const r=el.getBoundingClientRect(),moved=drag.moved;drag=null;
+    el.classList.remove("drag");
+    if(moved)UI.sync();
+    else pick(e.clientX-r.left,e.clientY-r.top,r.width,r.height)
+  };
+  el.onlostpointercapture=el.onpointercancel=()=>{if(drag?.el===el)drag=null;el.classList.remove("drag")};
+  el.onkeydown=e=>{
+    if(e.key==="+"||e.key==="=")zoom(state.z*1.5);
+    else if(e.key==="-")zoom(state.z/1.5);
+    else if(e.key==="Home")zoom(1);
+    else if(e.key==="Enter")locate();
+    else if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){
+      const step=.14/state.z;
+      state.x=clip(state.x+(e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0),0,1);
+      state.y=clip(state.y+(e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0),0,1);
+      UI.sync();UI.paint()
+    }else return;
+    e.preventDefault()
+  }
+}
+function frame(i,push=false){
+  if(loading||state.view!=="map")return;
+  state.frame=clip(+i,data.seg.first,data.seg.last);UI.sync(push);UI.paint()
+}
+
+function save(blob,filename){
+  const node=document.createElement("a");
+  node.href=URL.createObjectURL(blob);node.download=filename;node.click();
+  setTimeout(()=>URL.revokeObjectURL(node.href),15000)
+}
+
+function metrics(ys,ps){
+  const p=ys.map((y,i)=>[y,ps[i]]).filter(r=>r.every(valid));
+  if(!p.length)return {n:0};
+  const av=mean(p.map(r=>r[0])),b=mean(p.map(r=>r[1]));
+  // An exactly constant trace can acquire a spurious variance when its mean is rounded.
+  const variance=(j,mu)=>p.every(r=>r[j]===p[0][j])?0:mean(p.map(r=>(r[j]-mu)**2));
+  const st=variance(0,av),sp=variance(1,b),se=mean(p.map(([y,v])=>(y-v)**2));
+  const cov=mean(p.map(([y,v])=>(y-av)*(v-b)));
+  return {n:p.length,rmse:Math.sqrt(se),mae:mean(p.map(([y,v])=>Math.abs(y-v))),
+    corr:st&&sp?cov/Math.sqrt(st*sp):NaN,r2:st?1-se/st:NaN,
+    amplitude:st?Math.sqrt(sp/st):NaN,flat:p.length>=2&&sp===0}
+}</script>
+
+<script>/* Traffic Field Benchmark. Both languages and both data sources use this same document. */
+"use strict";
+if ($("console")) (function () {
+const portable=document.body.dataset.source==="static";
+const publicReplay=document.body.dataset.replays?.split(",");
+let english, toast, mounted="";
+const t=(zh,en)=>english?en:zh;
+const menu=()=>({about:t("简介","Introduction"),map:t("回放","Replay"),networks:t("总览","Overview"),table:t("方法比较","Compare"),plots:t("图表","Figures")});
+const panels=()=>({coverage:t("观测比例","Coverage"),errors:t("误差矩阵","Error matrix"),training:t("训练曲线","Training")});
+const styles=()=>({random:t("随机","Random"),spread:t("分散","Dispersed"),cluster:t("聚集","Clustered")});
+const scope=()=>({all:t("全部未测位置","All targets"),fixed:t("固定目标","Fixed targets")});
+const field=k=>({v:t("速度","Speed"),k:t("密度","Density"),q:t("流量","Flow")})[k];
+const unit=k=>({v:"km/h",k:t("辆/km","veh/km"),q:t("辆/h","veh/h")})[k];
+const method=k=>({
+ local:"TARA", tara:"TARA",mean:t("历史均值","Historical mean"),ridge:"Ridge",ordinary:t("普通克里金","Ordinary kriging"),
+ response_krr:"RBF-KRR",response_wnn:"wNNSel-m",trl:"Tucker TRL",cnp_lee:"CNP",canp_lee:"CANP",ignnk_author:"IGNNK",
+ kits_full:"KITS",nw_shared:"Nadaraya–Watson",learned_krr_full:t("学习核岭","Learned KRR"),
+ piecewise:t("分段回归","Piecewise regression"),linear:t("节律线性回归","Rhythm regression"),
+ krr:t("核岭 · 共享选参","KRR · shared tuning"),kits_author:t("KITS · 速度","KITS · speed"),
+ replicate_state:t("TARA · 跨片段","TARA · cross-clip"),speed_prior:t("TARA · 速度","TARA · speed")
+})[k]||k;
+// One representative of each family. A differently tuned replay is never attached to a score.
+const family={
+ local:0,mean:1,ridge:1,response_krr:1,response_wnn:2,ordinary:1,trl:2,cnp_lee:2,canp_lee:2,ignnk_author:2,kits_full:2,
+ nw_shared:1,learned_krr_full:3,piecewise:3,linear:3
+};
+const type=k=>[t("研究中","In development"),t("经典方法","Classical"),t("文献适配","Adapted"),t("内部对照","Internal")][family[k]];
+const network=id=>english?app.sites[id].name:({"20181101":"雅典","20181030":"雅典",hk:"香港",chicago:"芝加哥"})[id]||app.sites[id].name;
+const period=id=>isAth(id)?(id==="20181030"?t("2018-10-30 · 开发","2018-10-30 · development"):"2018-11-01"):app.sites[id].period;
+const interval=id=>{const v=app.sites[id].seconds;return v<60?v+t(" 秒"," s"):v/60+t(" 分钟"," min")};
+const spanName=(s,d)=>d.track?s.clip.slice(-4,-2)+":"+s.clip.slice(-2):s.clip+(s.gapBefore||s.gapAfter?" · "+d.ticks[s.first]+"–"+d.ticks[s.last]:"");
+const scoreName=id=>({vkq:"D₃",vq:"Dᵥq",v:t("速度 RMSE","Speed RMSE")})[app.sites[id].fields];
+const icon=(d)=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const linkIcon=icon("M10 13a5 5 0 0 0 7.2.2l3.2-3.4a5 5 0 0 0-7.1-7L11.5 5M14 11a5 5 0 0 0-7.2-.2l-3.2 3.4a5 5 0 0 0 7.1 7l1.8-2.2");
+const download=icon("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5");
+const chevron=icon("m10 6 6 6-6 6");
+const btn=(id,text,content=text)=>`<button id="${id}" title="${esc(text)}" aria-label="${esc(text)}">${content}</button>`;
+const select=(id,title,pairs,val)=>`<label class="control" for="${id}"><span>${title}</span><select id="${id}">${opt(pairs,val)}</select></label>`;
+const read=()=>Object.fromEntries(new URLSearchParams(location.search));
+const aliases={intro:"about",home:"about",play:"map",replay:"map",figures:"plots",plates:"plots",overview:"networks",compare:"table"};
+const accepted=(arr,v,fallback)=>arr.find(x=>String(x)===String(v))??fallback;
+const oneOf=(map,v,d)=>accepted(Object.keys(map),v,d);
+const squash=(a,lo,hi,d)=>a!=null&&Number.isFinite(+a)?clip(+a,lo,hi):d;
+function message(text){
+  clearTimeout(toast);region("notice",text);
+  if(text)toast=setTimeout(()=>region("notice",""),2600)
+}
+function parse(q){
+  if(publicReplay&&(aliases[q.view]||q.view||"map")==="map"&&q.site&&!publicReplay.includes(q.site)&&q.site!=="athens")q={...q,site:publicReplay[0],frame:null,direction:null,z:1,x:.5,y:.5};
+  const requested=String(q.site||"20181101").replace(/^state_/,"");
+  const site=oneOf(app.sites,requested==="athens"?q.date:requested,sites[0]);
+  const linked=["site","method","pct","frame","direction","field","style","layout"].some(k=>q[k]!=null);
+  const p=app.sites[site], view=oneOf(menu(),aliases[q.view]||q.view,linked?"map":"about");
+  const style=oneOf(styles(),({clustered:"cluster",dispersed:"spread"})[q.style]||q.style||q.layout,"random");
+  const pct=accepted(app.budgets,q.pct||q.budget,20);
+  const key=oneOf(p.methods,q.method||q.model,"tara"), m=p.methods[key];
+  const k=accepted([...m.fields],q.field,"v");
+  const rep=accepted([...Array(p.nrep[style]).keys()],q.rep,0);
+  const seed=accepted(m.seeds,q.seed,m.seeds[0]);
+  const s={view,site,panel:oneOf(panels(),q.panel,"coverage"),
+    
+    plotMethod:oneOf(family,q.plotMethod,undefined),compare:oneOf(family,q.compare,undefined),method:key,field:k,style,pct,scope:q.scope==="fixed"||q.scope==="1"?"fixed":"all",rep,seed,
+    rate:accepted([.5,1,2,4,8],q.rate,4),frame:q.frame,direction:q.direction,
+    z:squash(q.z,1,24,1),x:squash(q.x,0,1,.5),y:squash(q.y,0,1,.5),
+    summary:q.summary==="macro"?"macro":"cell", order:accepted(["main",...p.fields],q.order,"main")};
+  if(s.view!=="map"&&s.site==="20181030"){s.site=sites[0];s.frame=s.direction=null}
+  return s
+}
+function sync(push=false){
+  const q=new URLSearchParams({lang:english?"en":"zh"});
+  for(const [k,v] of Object.entries(state)){
+    if(k==="panel"&&v==="coverage")continue;
+    if(v!=null&&!((k==="summary"&&v==="cell")||(k==="order"&&v==="main")))q.set(k,v)
+  }
+  if(state.view==="about"&&!state.direction&&state.site===sites[0]&&state.pct===20&&state.style==="random"&&state.method==="tara"&&state.field==="v"&&state.scope==="all"&&state.summary==="cell"&&state.panel==="coverage"&&state.frame==null){
+    for(const key of [...q.keys()])if(key!=="lang")q.delete(key)
+  }
+  if("?"+q!==location.search)history[push?"pushState":"replaceState"](null,"","?"+q);
+}
+function heading(title,desc="",extra=""){
+  $("intro").innerHTML=`<div><h1>${title}</h1>${desc?`<p>${desc}</p>`:""}</div>${extra}`
+}
+function chrome(){
+  const s=state, p=app.sites[s.site], map=s.view==="map",net=s.view==="networks",plot=s.view==="plots",about=s.view==="about";
+  document.documentElement.lang=english?"en":"zh-Hans";
+  document.title=menu()[s.view]+" · Traffic Field Benchmark";
+  $("tabs").innerHTML=Object.entries(menu()).map(([k,v])=>`<button data-view="${k}" ${s.view===k?'aria-current="page"':''}>${v}</button>`).join("");
+  $("intro").hidden=map||about;
+  $("content").dataset.page=s.view;
+  $("tabs").ariaLabel=t("导航","Navigation");
+  $("share").innerHTML=linkIcon+"<span>"+t("复制链接","Copy link")+"</span>";
+  $("share").ariaLabel=t("复制链接","Copy link");
+  $("language").hidden=!!publicReplay;
+  $("language").textContent=t("English","中文");
+  $("language").lang=t("en","zh-Hans"); label("skip",t("跳到结果","Skip to results"));
+  document.querySelector(".brand").href="?lang="+(english?"en":"zh");
+  const filters=[];
+  const add=(...args)=>filters.push(select(...args));
+  if(!about&&!net)add("network",t("数据集","Network"),(map&&publicReplay?publicReplay:sites).map(k=>[k,network(k)]),s.site==="20181030"?sites[0]:s.site);
+  if(map){
+    const menu=Object.keys(p.methods).filter(k=>!["replicate_state","speed_prior"].includes(k)||s.method===k);
+    add("method",t("方法","Method"),menu.map(k=>[k,method(k)]),s.method);
+  }
+  if(net||s.view==="table")add("summary",t("汇总方式","Summary"),[["cell",t("指定条件","One setting")],["macro",t("15 条件均值","15-setting mean")]],s.summary);
+  if(!about&&!plot&&(map||s.summary==="cell")){
+    add("style",t("布局","Layout"),Object.entries(styles()),s.style);
+    add("pct",t("观测比例","Coverage"),app.budgets.map(k=>[k,k+"%"]),s.pct);
+  }
+  if(!about&&!(plot&&s.panel==="training"))add("scope",t("评分范围","Scored locations"),Object.entries(scope()),s.scope);
+  $("controls").hidden=about;
+  $("controls").innerHTML=filters.join("");
+  region("methodNote",map?explainMethod(s):"");
+  $("credits").innerHTML=`<span>Traffic Field Benchmark</span>${about?"":`<button data-intro="protocol">${t("评测方法与数据来源","Evaluation and data sources")} ↗</button>`}`;
+  if(plot){
+    const tabs=Object.entries(panels()).map(([key,v])=>`<button data-panel-view="${key}" aria-pressed="${key===s.panel}">${v}</button>`).join("");
+    heading(menu().plots,"",`<div class="switch">${tabs}</div>`);
+  }
+}
+
+function go(patch, push=true) {
+  const next={...state,...patch};
+  if(next.site!==state.site){
+    Object.assign(next,{frame:null,direction:null,x:.5,y:.5,z:1,order:"main"});
+  }
+  if(patch.method&&patch.method!==state.method&&patch.seed==null){
+    next.plotMethod=next.compare=undefined;
+    const seeds=app.sites[next.site].methods[next.method]?.seeds;
+    if(seeds&&(seeds[0]===0||!seeds.includes(next.seed)))next.seed=seeds[0];
+  }
+  if(patch.view==="table"&&state.view==="map"){next.summary="cell";next.order="main"}
+  if(patch.view&&patch.view!==state.view) window.scrollTo(0,0);
+  return render(next,push)
+}
+const running=()=>timer!=null;
+function halt(){
+  clearInterval(timer); timer=null;
+  if($("play")){
+    $("play").innerHTML=icon("M6 4 19 12 6 20Z")+t("播放","Play");
+    $("play").ariaLabel=t("循环播放","Play on loop")
+  }
+}
+function play(){
+  if(running())return halt();
+  if(loading||!data||state.view!=="map")return;
+  const a=data.seg;
+  $("play").innerHTML=icon("M8 5v14M16 5v14")+t("暂停","Pause");
+  $("play").ariaLabel=t("暂停","Pause");
+  timer=setInterval(()=>frame(state.frame>=a.last?a.first:state.frame+1),Math.max(65,760/state.rate))
+}
+function fail(e){
+  loading=false;halt();$("waiting").hidden=true;$("pane").hidden=true;
+  region("error",t("无法打开这组结果。请检查数据或更换条件。","This result is unavailable. Check the data or select another setting.")+" "+e.message);
+}
+async function loadFrame(s){
+  const p=app.sites[s.site], base="data/"+s.site+"/";
+  const raster=portable?"map.json":"map.json.gz";
+  const path=portable?base+s.method+"_"+shapeKey(s)+".bin":"pred/"+s.site+"/"+s.method+"/"+shapeKey(s)+"/s"+s.seed+".bin";
+  const [d,y,a]=await Promise.all([get(base+raster),get(base+"truth.bin","bin"),get(path,"bin")]);
+  if(d.site!==s.site||d.t!==p.t||y.length!==d.t*d.n*(3+d.aux))throw Error("Reference mismatch");
+  const m=active(d,s),stride=a.length/(d.t*m.hidden.length);
+  if(![1,3].includes(stride)||fidx(s.field)>=stride)throw Error("Prediction mismatch");
+  const inv=new Int32Array(d.n).fill(-1),use=new Uint8Array(d.n);
+  m.hidden.forEach((id,i)=>inv[id]=i);
+  const targets=s.scope==="fixed"?m.fixed:m.hidden;
+  for(const i of targets){if(inv[i]<0)throw Error("Invalid mask");use[i]=1}
+  return {base,d,y,a,m,stride,inv,use,targets}
+}
+async function render(q,push=false){
+  const ticket=++revision, resume=running()&&q.view==="map";
+  loading=true;halt();drag=null;message("");region("error","");
+  english=!!publicReplay||(q.lang||read().lang||(portable?"en":"zh"))==="en";
+  state=parse(q);
+  const s=state;
+  if(q.site&&s.site!==q.site&&!String(q.site).startsWith("state_")&&q.site!=="athens")
+    message(t("已切到报告期。","Showing the reporting period."));
+  else if(s.view==="map"&&q.method&&s.method!==q.method)
+    message(t("没有对应回放，已选择 "+method(s.method)+"。","No matching replay. Showing "+method(s.method)+"."));
+  else if(s.view==="map"&&q.field&&q.field!==s.field)
+    message(t("这组结果没有该变量，已显示速度。","Variable unavailable. Showing speed."));
+  else if(s.view==="map"&&((q.rep!=null&&+q.rep!==s.rep)||(q.seed!=null&&+q.seed!==s.seed)))
+    message(t("已显示可用的布点和种子。","Showing an available draw and seed."));
+  chrome();sync(push);
+  const pane=$("pane");
+  try{
+    if(s.view==="map"){
+      if(!mounted||mounted!==s.site){pane.hidden=true;$("waiting").hidden=false}
+      else pane.inert=true;
+      const {base,d,y,a,m,stride,inv,use,targets}=await loadFrame(s);
+      if(ticket!==revision)return;
+      const focus=use[d.focus]?d.focus:targets[Math.floor(targets.length/2)];
+      const idx=s.direction==null?focus:d.ids.indexOf(String(s.direction));
+      if(idx<0)throw Error(t("位置编号不属于此网络。","Unknown location."));
+      s.direction=d.ids[idx];
+      s.frame=s.frame==null?d.start:+s.frame;
+      const seg=xspan(d,s.frame);
+      if(!Number.isInteger(s.frame)||!seg)throw Error(t("时间超出当前片段。","Frame outside this clip."));
+      const track=d.track?await get(base+(portable?"tracks.json":"track_"+seg.clip+".json.gz")):null;
+      if(ticket!==revision)return;
+      if(track&&(track.first!==seg.first||track.rows.length!==seg.last-seg.first+1))throw Error("Clip mismatch");
+      if(d!==data?.d){layers.clear();rasters.clear()}
+      const geom=d===data?.d?data.geom:geometry(d);
+      data={d,m,seg,track,idx,geom,base,y,a,inv,use,targets,stride};
+      sync();
+    }
+    if(ticket!==revision)return;
+    pane.inert=false;pane.hidden=false;loading=false;$("waiting").hidden=true;
+    mounted=s.view==="map"?s.site:"";
+    if(s.view==="map"){mountMap();if(resume)play()}
+    if(s.view==="table")ranking();
+    if(s.view==="networks")networks();
+    if(s.view==="plots")plots();
+    if(s.view==="about"){about();await preview(ticket)}
+  }catch(e){if(ticket===revision)fail(e)}
+}
+const legend=(title,pal,lo,hi)=>`<span>${title} <i>${lo}</i><b style="background:linear-gradient(to right,${pal.join(",")})"></b><i>${hi}</i></span>`;
+function keys(d,s){
+  const k=fidx(s.field),a=[];
+  if(!d.track)a.push(d.actual?legend(t("公交数","Buses"),buses,0,"8+"):legend(t("相对历史","vs. history"),changes,"−30","+30 km/h"));
+  if(k)a.push(legend(t("输入","Input"),colors,0,d.vlim[0]+" km/h"));
+  a.push(legend(field(s.field),colors,0,d.vlim[k]+" "+unit(s.field)),legend(t("误差","Error"),errors,0,d.elim[k]+" "+unit(s.field)));
+  return a.join("")
+}
+function heads(d){
+  return [d.track?t("车辆轨迹","Trajectories"):d.actual?t("公交样本","Bus samples"):t("速度偏差","Speed anomaly"),
+    t("参考"+field(state.field),"Reference "+field(state.field).toLowerCase()),t("观测速度","Observed speed"),t("重建结果","Reconstruction"),t("绝对误差","Absolute error")]
+}
+const attribution=d=>`<p class="source">${esc(d.credit).replace("OpenStreetMap contributors",'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>')}</p>`;
+// Plain-language explanations describe the fitted versions available for replay.
+function explainMethod(s){
+  const outputs=[...app.sites[s.site].methods[s.method].fields].map(field);
+  const list=outputs.length===1?outputs[0]:outputs.slice(0,-1).join(t("、",", "))+t("和"," and ")+outputs.at(-1);
+  const zh=list, en=list.toLowerCase();
+  return ({
+    tara:t(`TARA 为每个未测位置学习该参考哪些站、哪些时刻的车速。它用这些读数寻找相似的历史路况，越相似的记录对当前${zh}的估计影响越大。`,
+      `For each unobserved location, TARA learns which stations and times to pay attention to. It looks for similar traffic in the past and gives closer matches more weight when estimating ${en}.`),
+    mean:t(`历史均值直接把每个位置过去的平均${zh}当作当前值。即使今天车速突然下降，估计值也不会变。`,
+      `Historical mean uses each location’s average ${en} from the survey. A sudden slowdown today leaves this estimate unchanged.`),
+    ridge:t(`岭回归把各站近期的车速和缺测情况按固定权重组合起来，估计未测位置的${zh}。每个位置的权重都从历史记录中学得。`,
+      `Ridge learns a fixed set of weights for each target. It combines recent speeds with indicators of which readings are missing to estimate ${en}.`),
+    krr:t(`核岭回归先看最近的车速变化与各段历史记录有多相似，再用学到的权重把这些相似度换算成未测位置的${zh}。`,
+      `Kernel ridge regression compares recent speeds with past patterns and learns how to turn those similarities into estimates of ${en}.`),
+    nw_shared:t(`Nadaraya–Watson 用所有已测站的近期车速寻找相似的历史片段。各个未测位置都参考这批片段，越相似的片段在估计${zh}时权重越大。`,
+      `Nadaraya–Watson compares the recent speeds across all observed stations with the survey. Closer matches contribute more to the estimated ${en}.`),
+    piecewise:t(`分段回归区分车速比平时快还是慢，也区分加速和减速。估计${zh}时，它更看重那些与目标位置的联系在多段历史记录中反复出现的站。`,
+      `Piecewise regression treats faster and slower traffic differently, as well as rising and falling speeds. It favors stations with recurring links to the target when estimating ${en}.`),
+    linear:t(`节律线性回归把车速变化拆成重复出现的节律和每次独有的波动，再看它们在不同位置如何一起变化，据此估计${zh}。`,
+      `Rhythm regression separates recurring patterns from local fluctuations and uses their links across locations to estimate ${en}.`),
+    ordinary:t("普通克里金从历史记录中找出哪些位置的车速经常一起变化，再据此对各站当前的车速加权，估计未测位置的速度。",
+      "Ordinary kriging uses only the current speeds. It weights them according to how often speeds at different locations rose and fell together in the past."),
+    ignnk_author:t("IGNNK 在训练时遮住一部分站，让速度信息沿路网向两个方向传递，学习补出未测位置的速度。",
+      "IGNNK hides some stations during training and learns to recover missing speeds by passing information in both directions along the network."),
+    kits_author:t("KITS 在训练中逐渐增加虚拟观测点，先从已知速度推断缺失速度，再反过来检查能否还原已知读数。",
+      "KITS adds virtual locations during training. It estimates missing speeds, then checks how well those estimates recover the original readings."),
+    cnp_lee:t(`CNP 把各站的读数汇成一份全网路况摘要，再结合每个未测位置自身的特征，估计那里的${zh}。`,
+      `CNP summarizes the observed readings once for the entire network. It combines that summary with each target’s information to estimate ${en}.`),
+    canp_lee:t(`CANP 用注意力机制为每个未测位置挑选更有用的读数。即使两个位置相邻，估计它们的${zh}时也可能主要参考不同的站。`,
+      `CANP lets each target focus on different readings. Even neighboring locations can rely on different stations to estimate ${en}.`),
+    speed_prior:t("这一版 TARA 只学习速度。它为每个目标挑选有用的观测，再参考历史上相似时刻的速度。","This version of TARA learns from speed alone. It weighs the observations for each target and retrieves speeds from similar times in the survey."),
+    replicate_state:t("这一版 TARA 还会比较不同录像，减少在各段录像中表现不一致的观测对速度、密度和流量估计的影响。","This version of TARA gives less weight to relationships that change across recordings when estimating speed, density and flow.")
+  })[s.method]
+}
+function mountMap(){
+  const s=state,{d,seg,geom,m}=data,p=app.sites[s.site],meta=p.methods[s.method];
+  const tags=[network(s.site),portable&&!d.track?spanName(seg,d):period(s.site),interval(s.site)],cases=[];
+  if(d.spans.length>1)cases.push(select("span",t("片段","Clip"),d.spans.map(x=>[x.first,spanName(x,d)]),seg.first));
+  else if(d.track||!portable)tags.push(spanName(seg,d));
+  if(p.nrep[s.style]>1)cases.push(select("rep",t("布点","Draw"),Array.from({length:p.nrep[s.style]},(_,i)=>[i,(i+1)+" / "+p.nrep[s.style]]),s.rep));
+  if(meta.seeds.length>1)cases.push(select("seed",t("种子","Seed"),meta.seeds.map(n=>[n,n]),s.seed));
+
+  if(portable)tags.push(t("示例片段","Excerpt"));
+  const title=heads(d);
+  const dir=d.ids.map((id,i)=>[id,id+" · "+(data.inv[i]<0?t("观测","Observed"):data.use[i]?t("目标","Target"):t("未评分","Unscored"))+(d.names[i]?" · "+d.names[i]:"")]);
+  const coverage=p.sites===d.n?"":t(
+    `本次开放 ${m.k} 个站，覆盖 ${m.visible.length} 个方向位置。同一站可同时观测多个方向，地图按方向分别计数。 `,
+    `The ${m.k} selected stations cover ${m.visible.length} locations. A station may cover several directions. Map counts are by location. `);
+  const note=coverage+t("浅灰表示未选，深灰表示缺测。细线或小点代表缺少参考值的估计，不计入误差。正负号标记超出色阶的值。","Light gray marks excluded locations and dark gray missing readings. Thin estimates lack a reference and are unscored. Plus and minus marks indicate values outside the scale.");
+  $("pane").innerHTML=`<section id="replay">
+  <div class="map-top"><div class="case">${tags.map(esc).join("<i> / </i>")}</div>
+    ${cases.length?`<div class="inline">${cases.join("")}</div>`:""}</div>
+  <div class="mapstrip"><div id="maps" style="--ratio:${geom.box[0]}/${geom.box[1]}">
+    ${title.map((h,j)=>`<div class="tile"><div class="cap"><b>${h}</b><small id="n${j}"></small></div><canvas tabindex="0" data-panel="${j}" aria-label="${h}"></canvas></div>`).join("")}
+  </div></div>
+  <div id="transport"><button id="play"></button>
+    ${btn("prev",t("上一帧","Previous frame"),icon("M6 5v14M19 5 9 12l10 7Z"))}
+    <input type="range" id="frame" aria-label="${t("当前帧","Current frame")}" min="${seg.first}" max="${seg.last}" value="${s.frame}">
+    ${btn("next",t("下一帧","Next frame"),icon("M18 5v14M5 5l10 7-10 7Z"))}
+    <strong id="clock"></strong><select aria-label="${t("播放速度","Playback rate")}" id="rate">${opt([.5,1,2,4,8].map(v=>[v,v+"×"]),s.rate)}</select>
+    <span class="divider"></span>
+    <div class="zoom">${btn("minus",t("缩小","Zoom out"),"−")}<span id="scale"></span>${btn("plus",t("放大","Zoom in"),"+")}
+    ${btn("reset",t("全图","Reset view"),icon("M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"))}</div>
+    ${btn("framepng",t("保存五联图","Save five maps"),download)}</div>
+    <div class="legends">${keys(d,s)}<details><summary>${t("读图","Map key")}</summary>
+    <p>${note} ${t("模型实时收到的只有车速和读数是否缺失。","Only observed speed and its availability are live inputs.")}</p>
+    <p>${sourceNote(s.site)}</p></details></div></section>
+  ${periodStats(p,m,s)}
+  ${[false,true].map(whole=>{
+    const id=whole?"net":"loc",vars=meta.fields;
+    return `<section class="focus">
+      <div class="focus-head"><h2>${whole?t("全网","Network"):t("单个位置","Location")}</h2>
+      ${whole?"":`<div class="inline">${select("direction",t("位置","Location"),dir,s.direction)}${btn("locate",t("定位","Locate"))}</div>`}
+      <div class="inline" id="${id}Key"></div></div>
+      <div class="analysis cols-${vars.length+1}"><div id="${id}Series" class="trends"></div><div class="scatter" id="${id}Scatter"></div></div>
+      ${whole?'<div id="netDetail"></div>':""}
+    </section>`
+  }).join("")}${attribution(d)}`;
+  halt();
+  for(const el of $("maps").querySelectorAll("canvas"))bindMap(el);
+  $("frame").oninput=e=>frame(e.target.value);
+  drawTime();paint();if(s.z>2)detailMap()
+}
+
+function periodStats(p,m,s){
+  const r=score(p,s),k=s.field,u=unit(k);
+  if(!r)throw Error("Missing period");
+  const pair=(name,value,suffix="")=>`<div><span>${name}</span><strong>${value}</strong> <small>${suffix}</small></div>`;
+  const seed=r.seeds>1?t(" × "+r.seeds+" 个种子"," × "+r.seeds+" seeds"):"";
+  return `<section class="numbers"><div><b>${t("整期结果","Full period")}</b><span>${r.layouts} ${t("套布点","draws")}${seed}</span></div>
+    ${pair(t("开放站","Open stations"),m.k,"/ "+p.sites)}
+    ${pair(field(k)+" RMSE",fmt(r[k+"_rmse"],3),u)}${pair("MAE",fmt(r[k+"_mae"],3),u)}${pair("R²",fmt(r[k+"_r2"],3))}
+    ${valid(r.three)||valid(r.vq)?pair(scoreName(s.site),fmt(r.three??r.vq,5)):""}
+    <button data-view="table" class="inline">${t("比较方法","Compare")}${chevron}</button>
+  </section>`
+}
+function paint(){
+  if(!data||loading||state.view!=="map")return;
+  const {d,geom,seg,m}=data,s=state,n=s.frame,st=stats(n);
+  const dev=clip(window.devicePixelRatio||1,1,2.5);
+  for(const el of $("maps").querySelectorAll("canvas")){
+    const w=el.clientWidth,h=w*geom.box[1]/geom.box[0];
+    if(!w)continue;
+    const a=Math.round(w*dev),b=Math.round(h*dev);
+    if(el.width!==a||el.height!==b){el.width=a;el.height=b}
+    const g=el.getContext("2d");g.setTransform(dev,0,0,dev,0,0);
+    drawPanel(g,w,h,+el.dataset.panel,dev)
+  }
+  label("n0",d.track?fmt(data.track.rows[n-seg.first].n/1000,1)+t("k 点","k pts"):d.actual?t("辆","buses"):"km/h");
+  label("n1",st.n+"/"+d.n);label("n2",st.v+"/"+m.visible.length);
+  label("n3",st.targets+" "+t("位置","targets"));
+  label("n4","MAE "+fmt(st.mae,2));
+  $("frame").value=n;label("clock",d.ticks[n]);
+  $("frame").setAttribute("aria-valuetext",d.ticks[n]);$("frame").style.setProperty("--filled",100*(n-seg.first)/Math.max(1,seg.last-seg.first)+"%");
+  $("maps").parentElement.classList.toggle("zoomed",s.z>1);
+  label("scale",fmt(s.z,s.z===1?0:1)+"×");
+  $("minus").disabled=s.z<=1;$("plus").disabled=s.z>=24;
+  $("prev").disabled=n===seg.first;$("next").disabled=n===seg.last;
+  markInstant(n,seg)
+}
+function markInstant(n,seg){
+  for(const cursor of document.querySelectorAll(".trends .cursor")){const cx=50+(n-seg.first)/Math.max(1,seg.last-seg.first)*510;cursor.setAttribute("x1",cx);cursor.setAttribute("x2",cx)}
+  for(const node of document.querySelectorAll(".scatter [data-t]")){
+    const on=+node.dataset.t===n;node.setAttribute("stroke",on?"#121a37":"none");node.setAttribute("r",on?5:2.7)
+  }
+}
+const colorsPlot=["#254eb0","#c45526","#657086","#8156ad","#3481a8"];
+const line=(a,b,x,y,c="#e3e6eb")=>`<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${c}"/>`;
+const txt=(x,y,v,align="middle")=>`<text x="${x}" y="${y}" text-anchor="${align}">${esc(v)}</text>`;
+const svg=(w,h,html,title)=>`<svg class="plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}" viewBox="0 0 ${w} ${h}"><title>${esc(title)}</title>${html}</svg>`;
+function series(a,x,y,color,width=2.1){
+  let start=true,d="";
+  a.forEach((v,i)=>{if(!valid(v)){start=true;return} d+=(start?"M":"L")+x(i).toFixed(2)+","+y(v).toFixed(2);start=false});
+  return `<path d="${d}" stroke="${color}" fill="none" stroke-linejoin="round" stroke-width="${width}"/>`
+}
+function extent(a){
+  const b=a.filter(valid);
+  if(!b.length)return [0,1];
+  const lo=Math.min(...b),hi=Math.max(...b),pad=(hi-lo)*.08||1;
+  return [lo>=0?Math.max(0,lo-pad):lo-pad,hi+pad]
+}
+function axis(lo,hi,base=50,end=560){
+  const y=v=>183-158*(v-lo)/(hi-lo);
+  let html="";
+  for(let i=0;i<5;i++){
+    const v=lo+(hi-lo)*i/4;
+    html+=line(base,y(v),end,y(v))+txt(base-8,y(v)+4,fmt(v,hi-lo>20?0:hi-lo>2?1:3),"end")
+  }
+  return {html,y}
+}
+// Each tick uses exactly the same set of reference and estimated locations.
+// Only Athens supplies both segment lengths and the two extensive quantities.
+function targetMean(t,vars,source=data){
+  const {d,targets}=source, cols=[...vars].map(fidx);
+  const byLength=vars==="vkq"&&Array.isArray(d.length);
+  const ref=[0,0,0],est=[0,0,0];
+  let denom=0,n=0;
+  for(const i of targets){
+    const w=byLength?d.length[i]:1;
+    if(!(w>0)||!cols.every(j=>valid(truth(t,i,j,source))&&valid(estimate(t,i,j,source))))continue;
+    n++;denom+=w;
+    for(const j of cols){
+      ref[j]+=w*truth(t,i,j,source);
+      est[j]+=w*estimate(t,i,j,source)
+    }
+  }
+  for(const result of [ref,est]){
+    for(let j=0;j<3;j++)result[j]=denom&&cols.includes(j)?result[j]/denom:NaN;
+    if(byLength)result[0]=result[1]>0?result[2]/result[1]:NaN
+  }
+  return {ref,est,n,km:byLength?denom/1000:null}
+}
+function drawTime(){
+  drawScope(false);
+  drawScope(true)
+}
+function drawScope(whole){
+  const {idx,seg,d,use}=data,s=state,id=whole?"net":"loc";
+  const ts=Array.from({length:seg.last-seg.first+1},(_,j)=>seg.first+j);
+  const vars=app.sites[s.site].methods[s.method].fields;
+  if(whole&&!data.network)data.network=ts.map(tick=>targetMean(tick,vars));
+  const readPoint=(j,isEst,col=0)=>whole
+    ?data.network[j-seg.first][isEst?"est":"ref"][col]
+    :isEst?(use[idx]?estimate(j,idx,col):NaN):truth(j,idx,col);
+  const paired=whole||use[idx];
+  const speed=vars.length>1?[]:ts.flatMap(j=>[readPoint(j,false),readPoint(j,true)]);
+  if(whole){
+    $("netDetail").innerHTML=`<details><summary>${t("汇总口径","Aggregation")}</summary>${vars==="vkq"?
+      t("密度与流量按路段长度加权，平均速度为流量除以密度。每帧仅计算有完整参考的目标位置，覆盖长度可能变化。",
+        "Density and flow are length-weighted. Speed is flow divided by density. Only targets with complete references are paired, so covered length can change."):
+      t("每个时段对参考值和估计值都有效的目标位置取算术平均。有效位置会随时段变化。",
+        "Each interval averages the targets with paired reference and estimated values. The set can change over time.")}</details>`
+  }
+  const legend=`<span class="key">${t("参考","Reference")}</span>${paired?`<span class="key estimate">${t("估计","Estimate")}</span>`:""}`;
+  $(id+"Key").innerHTML=legend;
+  const seriesBox=$(id+"Series");
+  seriesBox.innerHTML=[...vars].map(k=>{
+  const ref=ts.map(j=>readPoint(j,false,fidx(k))),est=ts.map(j=>readPoint(j,true,fidx(k)));
+  const x=i=>50+510*i/Math.max(1,ts.length-1),{html,y}=axis(...extent([...ref,...est]));
+  const title=(whole?t("平均","Mean "):"")+field(k)+" ("+unit(k)+")";
+  const at=Array.from(new Set([0,Math.floor(ts.length/2),ts.length-1]));
+  const draw=html+series(ref,x,y,colorsPlot[0])+series(est,x,y,colorsPlot[1])+
+    '<line class="cursor" y1="19" y2="183" stroke="#1b243a" stroke-dasharray="3 3"/>'+
+    at.map((j,c)=>txt(x(j),207,d.ticks[ts[j]],["start","middle","end"][c])).join("");
+  return `<div class="trace"><h3>${title}</h3>${svg(583,220,draw,title)}</div>`
+  }).join("");
+  const snap=e=>{
+    const b=e.currentTarget.getBoundingClientRect();
+    halt();frame(seg.first+Math.round((ts.length-1)*((e.clientX-b.left)*583/b.width-50)/510))
+  };
+  for(const chart of seriesBox.querySelectorAll("svg"))chart.onclick=snap;
+  const [first,last]=vars.length>1?[vars==="vkq"?"k":"v","q"]:[null,null];
+  const points=[];
+  for(const j of ts){
+    if(first){
+      for(const i of [0,1]){
+        if(i&&!paired)continue;
+        points.push([readPoint(j,i,fidx(first)),readPoint(j,i,2),j,i])
+      }
+    }else if(paired)points.push([readPoint(j,false),readPoint(j,true),j,0])
+  }
+  const pairs=points.filter(([u,v])=>valid(u)&&valid(v));
+  const [l,r]=extent(first?pairs.map(k=>k[0]):speed);
+  const ax=axis(...(first?extent(pairs.map(k=>k[1])):[l,r]),60,560);
+  const sx=u=>60+500*(u-l)/(r-l);
+  let content=ax.html+(!first?line(60,ax.y(l),560,ax.y(r),"#7382a2"):"");
+  content+=[l,(l+r)/2,r].map(v=>txt(sx(v),207,fmt(v,1))).join("");
+  content+=pairs.map(([u,v,j,i])=>`<circle cx="${sx(u)}" cy="${ax.y(v)}" fill="${colorsPlot[i]}" fill-opacity=".66" data-t="${j}"/>`).join("");
+  const axisNames=first?field(first)+" ("+unit(first)+") × "+field(last)+" ("+unit(last)+")":t("参考 × 估计","Reference × estimate")+" (km/h)";
+  const caption=first==="k"?(whole?t("未测路段基本图","Flow–density · targets"):t("路段基本图","Flow–density diagram")):axisNames;
+  $(id+"Scatter").innerHTML=`<h3>${caption}${first==="k"?`<small>${axisNames}</small>`:""}</h3>${pairs.length?svg(583,220,content,caption):`<p>${t("此位置没有配对数据。","No paired values at this location.")}</p>`}`
+}
+
+const localMethod=k=>k==="local"?"tara":k;
+const canReplay=(site,k)=>(!publicReplay||publicReplay.includes(site))&&Object.hasOwn(app.sites[site].methods,localMethod(k));
+function cell(site=state.site,patch={}){
+  const a={...state,...patch};
+  const macro=a.summary==="macro";
+  const r=app.shared.rows.find(v=>v.site===site&&v.scope===a.scope&&v.style===(macro?"macro":a.style)&&v.pct===(macro?0:a.pct));
+  if(!r)throw Error("No matching score");
+  return r
+}
+function value(r,k,field="main"){
+  return field==="main"||r.metric==="v_rmse"?r.scores[k]:r.parts[k]?.[field]
+}
+function ranked(r,order="main"){
+  return Object.keys(family).filter(k=>valid(value(r,k,order))).sort((a,b)=>value(r,a,order)-value(r,b,order)||a.localeCompare(b))
+}
+const precision=(r,k="main")=>k==="main"&&r.metric!=="v_rmse"?5:3;
+const table=(head,body)=>`<div class="grid-scroll"><table><thead><tr>${head.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>`;
+const labelScope=()=>state.summary==="macro"?t("15 条件均值","Mean of 15 settings"):styles()[state.style]+" · "+state.pct+"%";
+const aboutScores=()=>`<details class="explain"><summary>${t("评测方法","Evaluation")}</summary>
+  <p>${t("各方法使用同一路网的历史数据。实时输入仅包括所选站点最近 12 个时段的车速及读数是否有效。评测时改变站点数量和布局，只在未开放的位置对照实测值计算误差。","Methods share the same historical data for each network. Live inputs are limited to speed and reading availability at selected stations over the last 12 intervals. We vary the number and placement of stations and score estimates only at withheld locations.")}</p>
+  <p>${t("D₃ 评价速度、密度和流量。Dᵥq 评价速度、流量。只在变量同时有效的位置与时刻，将各变量的均方根误差除以该网历史标准差，再取均方根。速度网直接用 km/h。分数只在同一网络内比较。","D₃ combines speed, density and flow. Dᵥq combines speed and flow. On matching location–time pairs, divide each variable’s RMSE by its historical standard deviation and take the root mean square. Speed-only networks use km/h. Compare scores within a network.")}</p>
+  <p>${t("观测比例按站数计算，误差按位置计算。一个站可覆盖多个位置。随机布点重复五次，分散和聚集布点各三次。","Coverage counts stations and errors are measured by location. One station can cover several locations. We use five random layouts, three dispersed layouts and three clustered layouts.")}</p>
+  <p>${t("单个条件合并布局排列和训练种子的平方误差与样本数。15 条件均值对五档覆盖、三种布局等权。固定目标只评到 60% 仍未测的位置。横线表示无可比结果。","Each setting pools squared errors and counts across draws and seeds. The 15-setting mean weights three layouts and five coverage levels equally. Fixed targets remain unobserved at 60% coverage. A dash marks an unavailable comparison.")}</p></details>`;
+const downloads=()=>btn("csv",t("导出表格","Export table"),download+" "+t("导出表格","Export table"));
+function ranking(){
+  const s=state,r=cell(),p=app.sites[s.site],keys=ranked(r,s.order);
+  heading(t("方法比较","Method comparison"),"",downloads());
+  const cols=["main",...(p.fields==="v"?[]:[...p.fields])];
+  const labelOrder=k=>k==="main"?scoreName(s.site)+(p.fields==="v"?" (km/h)":""):field(k)+" ("+unit(k)+")";
+  const header=[t("方法","Method"),t("类型","Family"),...cols.map(k=>`<button data-order="${k}" aria-pressed="${s.order===k}">${labelOrder(k)}${s.order===k?" ↓":""}</button>`),t("回放","Replay")];
+  const best=cols.map(k=>Math.min(...keys.map(j=>value(r,j,k)).filter(valid)));
+  const body=keys.map((key,i)=>{
+    const open=s.summary==="cell"&&canReplay(s.site,key);
+    return `<tr ${open?`data-watch="${key}"`:""}><th scope="row"><span class="rank">${i+1}</span>${method(key)}</th><td>${type(key)}</td>${cols.map((k,j)=>{
+      const v=value(r,key,k);
+      return `<td class="${v===best[j]?"best":""}">${fmt(v,precision(r,k))}</td>`
+    }).join("")}<td>${open?`<button aria-label="${t("回放","Replay")} ${method(key)}" data-watch="${key}">${chevron}</button>`:"—"}</td></tr>`
+  });
+  const hint=s.summary==="macro"||keys.some(key=>localMethod(key)===s.method)?"":
+    t(method(s.method)+" 的回放配置未纳入这项排名。","The replay configuration for "+method(s.method)+" is outside this ranking.");
+  $("pane").innerHTML=`<div class="table-head"><h2>${network(s.site)} <span>${period(s.site)}</span></h2><span>${hint}</span></div>${table(header,body)}${aboutScores()}${times(s.site)}`;
+  $("csv").onclick=()=>csv(["method","family",...cols.map(k=>k==="main"?r.metric:k+"_rmse")],keys.map(k=>[method(k),type(k),...cols.map(j=>value(r,k,j))]))
+}
+function times(site){
+  const entries=app.shared.manuscript.latency;
+  const ids=["local","response_krr","learned_krr_full"].filter(k=>entries[site+"/"+k]);
+  if(!ids.length)return "";
+  return `<details class="explain"><summary>${t("在线重建用时 · 随机 20%","Inference time · random 20%")}</summary>
+    <p>${t("另测五个固定排列，每个方法共 300 次。单线程 CPU，按窗重建全部未测位置和变量。不计训练、建库、读盘和传输。","Separate timing study with five fixed draws and 300 calls per method on one CPU thread. Each call reconstructs all hidden locations and variables. Excludes training, indexing, disk I/O and transfer.")}</p>
+    ${table([t("方法","Method"),t("中位数 (ms)","Median (ms)"),"P95 (ms)"],ids.map(k=>{
+      const m=entries[site+"/"+k];return `<tr><th>${method(k)}</th><td>${fmt(m.median_ms,3)}</td><td>${fmt(m.p95_ms,3)}</td></tr>`
+    }))}</details>`
+}
+function networks(){
+  heading(t("路网总览","Network overview"),"",downloads());
+  const header=[t("数据集","Network"),t("观测站","Stations"),t("位置","Locations"),t("时间分辨率","Interval"),t("主指标","Metric"),t("最低误差方法","Lowest error"),t("分数","Score"),""];
+  const rows=sites.map(id=>{
+    const r=cell(id),p=app.sites[id],best=ranked(r)[0];
+    return `<tr data-site="${id}"><th scope="row"><button data-site="${id}">${network(id)}</button></th><td>${p.sites}</td><td>${num(p.n)}</td>
+      <td>${interval(id)}</td><td>${scoreName(id)}</td><td>${method(best)}</td><td>${fmt(r.scores[best],precision(r))}</td><td>${chevron}</td></tr>`
+  });
+  $("pane").innerHTML=`<div class="table-head"><h2>${labelScope()}</h2></div>${table(header,rows)}
+    ${aboutScores()}<div class="subheading"><h2>${t("跨网误差矩阵","Method scores by network")}</h2></div>
+    ${table([t("方法","Method"),...sites.map(network)],Object.keys(family).map(k=>`<tr><th>${method(k)}</th>${sites.map(id=>{
+      const r=cell(id),val=r.scores[k];
+      return `<td class="${ranked(r)[0]===k?"best":""}">${fmt(val,precision(r))}</td>`
+    }).join("")}</tr>`))}`;
+  $("csv").onclick=()=>csv(["method",...sites],Object.keys(family).map(k=>[method(k),...sites.map(id=>cell(id).scores[k])]))
+}
+function csv(head,rows){
+  const s=state,tag=[s.view==="networks"?"all":s.site,s.summary==="cell"?s.style+"_"+s.pct:"macro",s.scope];
+  const cells=[["network","setting","targets",...head],...rows.map(r=>[...tag,...r])];
+  save(new Blob(["\ufeff"+cells.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n")],{type:"text/csv"}),tag.join("_")+".csv")
+}
+
+function errorGrid(){
+  const s=state, cols=Object.keys(styles()).flatMap(style=>app.budgets.map(pct=>cell(s.site,{style,pct,summary:"cell"})));
+  const overall=cell(s.site,{summary:"macro"}), ids=ranked(overall), prec=precision(overall);
+  const groups=Object.values(styles()).map(l=>`<th colspan="${app.budgets.length}" scope="colgroup">${l}</th>`).join("");
+  const header=`<thead><tr><th rowspan="2">${t("方法","Method")}</th>${groups}<th rowspan="2">${t("均值","Mean")}</th></tr>
+    <tr>${cols.map(c=>`<th scope="col">${c.pct}%</th>`).join("")}</tr></thead>`;
+  const body=ids.map(k=>`<tr><th scope="row">${method(k)}</th>${cols.map(c=>{
+    const score=c.scores[k];
+    if(!valid(score))return "<td>—</td>";
+    const rank=ranked(c).findIndex(key=>c.scores[key]===score)+1;
+    const alpha=Math.round(100*(1-(rank-1)/Math.max(1,ids.length-1)));
+    const hint=[method(k),styles()[c.style],c.pct+"%",scoreName(s.site)+" "+fmt(score,prec)].join(" · ");
+    return `<td><button data-setting="${c.style}/${c.pct}" class="${rank===1?"first":""}" style="--tone:${alpha}%" title="${hint}" aria-label="${hint}">${fmt(score,prec===5?3:2)}</button></td>`
+  }).join("")}<td>${fmt(overall.scores[k],prec)}</td></tr>`).join("");
+  $("pane").innerHTML=`<div class="table-head"><h2>${scoreName(s.site)}${overall.metric==="v_rmse"?" (km/h)":""}</h2></div>
+    <div class="grid-scroll"><table class="heat">${header}<tbody>${body}</tbody></table></div>${aboutScores()}`;
+}
+function trainingBlocks(site){
+  const key=isAth(site)?"athens":site;
+  if(app.learning)return app.learning[key];
+  const logs={...JSON.parse($("extraFits")?.textContent||"{}")[key]};
+  for(const [id,fit] of Object.entries(app.loss[key])){
+    if(["tara","cnp_lee","canp_lee","ignnk_author","kits_author"].includes(id))logs[id]=fit.values
+  }
+  return Object.fromEntries(Object.entries(logs).map(([id,runs])=>[id,
+    runs[0].map((_,i)=>mean(runs.map(run=>run[i]))) ]))
+}
+// Even windows are centered halfway between steps. Never shorten a window at the edges.
+function rollingLoss(values,width){
+  return Array.from({length:values.length-width+1},(_,i)=>mean(values.slice(i,i+width)))
+}
+function trainingChart(){
+  const curves=trainingBlocks(state.site),width=30;
+  const kits=t("双向重建 MAE","Bidirectional MAE"),nll=t("高斯负对数似然","Gaussian NLL");
+  const types={tara:t("标准化 MSE","Standardized MSE"),ignnk_author:t("子图速度 MSE","Subgraph speed MSE"),
+    kits_author:kits,kits_full:kits,cnp_lee:nll,canp_lee:nll};
+  const ids=Object.keys(types).filter(k=>curves[k]),rows=[];
+  const charts=ids.map((id,index)=>{
+    const values=curves[id],n=values.length,title=method(id),units=types[id];
+    const trend=rollingLoss(values,width),offset=(width-1)/2;
+    const min=Math.min(...values),max=Math.max(...values),log=min>0&&max/min>=10;
+    const scale=v=>log?Math.log10(v):v;
+    const [low,high]=extent(values.map(scale));
+    const x=i=>64+464*i/(n-1),y=v=>190-166*(scale(v)-low)/(high-low);
+    const tick=v=>log?Number(v.toPrecision(2)).toString():fmt(v,high-low>10?1:high-low>1?2:3);
+    const grid=Array.from({length:5},(_,i)=>{
+      const h=low+i*(high-low)/4,v=log?10**h:h;
+      return line(64,y(v),528,y(v),"#e2e7ef")+txt(54,y(v)+4,tick(v),"end")
+    }).join("");
+    const ticks=[1,60,120,180,240,300].map(k=>txt(x(k-1),211,k)).join("");
+    const plot=grid+series(values,x,y,"#aac6ef",1.2)+
+      series(trend,i=>x(i+offset),y,"#204eaa",2.5)+ticks+txt(296,238,t("训练步数","Training steps"))+
+      values.map((v,i)=>{
+        const start=i-width+1;
+        rows.push([state.site,title,units,i+1,v,start<0?"":start+1+offset,start<0?"":trend[start]]);
+        return `<rect x="${x(i)-232/(n-1)}" y="22" width="${464/(n-1)}" height="170" fill="transparent"><title>${t("第 ","Step ")}${i+1}${t(" 步","")} · ${fmt(v,6)}</title></rect>`
+      }).join("");
+    const axisLabel=units+(log?t(" · 对数轴"," · log scale"):"");
+    return `<article class="chart"><h3><b>${String.fromCharCode(97+index)}</b>${title}<small>${axisLabel}</small></h3>${svg(566,250,plot,title+" · "+axisLabel)}</article>`
+  });
+  $("pane").innerHTML=`<div class="table-head"><h2>${network(state.site)} · ${t("训练损失","Training loss")}</h2>
+    <div class="inline"><span class="key" style="--key:#aac6ef">${t("逐步损失（三次训练均值）","Step loss (mean of 3 runs)")}</span>
+    <span class="key" style="--key:#204eaa">${t("30 步移动平均","30-step moving average")}</span>
+    ${btn("lossCSV",t("下载曲线数据","Download curves"),download+" CSV")}</div></div>
+    <div class="charts fits">${charts.join("")}</div>`;
+  $("lossCSV").onclick=()=>save(new Blob(["\ufeff"+[["network","method","loss","step","step_mean","window_center","moving_mean_30"],...rows].map(a=>a.join(",")).join("\r\n")],{type:"text/csv"}),state.site+"_training.csv")
+}
+function plots(){
+  const s=state;
+  if(s.panel==="training")return trainingChart();
+  if(s.panel==="errors")return errorGrid();
+  const r=cell(s.site,{summary:"cell"}),p=app.sites[s.site],keys=ranked(cell(s.site,{summary:"macro"}));
+  const selected=keys.find(k=>localMethod(k)===s.method);
+  const id=accepted(keys,s.plotMethod,selected||keys[0]);
+  const list=keys.map(k=>[k,method(k)]);
+  const compare=accepted(keys.filter(k=>k!==id),s.compare,keys.find(k=>k!==id));
+  s.plotMethod=id;s.compare=compare;sync();
+  const by=Object.keys(styles());
+  const seriesFor=(key,k,style)=>app.budgets.map(pct=>value(cell(s.site,{summary:"cell",style,pct}),key,k));
+  const variables=p.fields==="v"?["main"]:["main",...p.fields];
+  function plot(k){
+    const lines=by.map(l=>[seriesFor(id,k,l),seriesFor(compare,k,l)]);
+    const {html,y}=axis(...extent(lines.flat(2)),64,524);
+    const x=j=>64+(app.budgets[j]-5)*460/55;
+    const title=k==="main"?scoreName(s.site)+(p.fields==="v"?" (km/h)":""):field(k)+" RMSE ("+unit(k)+")";
+    let content=html+app.budgets.map((v,j)=>txt(x(j),205,v+"%")).join("");
+    for(let j=0;j<by.length;j++){
+      lines[j].forEach((v,m)=>{
+        const c=colorsPlot[j];
+        content+=`<g stroke-dasharray="${m?"5 4":"none"}">${series(v,x,y,c)}</g>`;
+        content+=v.map((n,z)=>valid(n)?`<circle cx="${x(z)}" cy="${y(n)}" r="4" fill="${m?"white":c}" data-setting="${by[j]}/${app.budgets[z]}" data-metric="${k}" stroke="${c}" stroke-width="2" tabindex="0" role="link"><title>${method(m?compare:id)} · ${styles()[by[j]]} · ${app.budgets[z]}% · ${fmt(n,precision(r,k))}</title></circle>`:"").join("");
+      })
+    }
+    return `<article class="chart"><h3>${title}</h3>${svg(550,220,content,title)}</article>`
+  }
+  const side=`<article class="chart"><h3>${t("各条件下的最佳方法","Best method per setting")}</h3>${table([t("覆盖率","Coverage"),...Object.values(styles())],
+    app.budgets.map(pct=>`<tr><th>${pct}%</th>${by.map(style=>{
+      const one=cell(s.site,{summary:"cell",style,pct}),key=ranked(one)[0];
+      return `<td><button data-setting="${style}/${pct}">${method(key)}<small>${fmt(one.scores[key],precision(one))}</small></button></td>`
+    }).join("")}</tr>`))}
+</article>`;
+  $("pane").innerHTML=`<div class="subheading plots">
+    ${select("plotMethod",t("实线","Solid"),list,id)}${select("compare",t("虚线","Dashed"),list.filter(([k])=>k!==id),compare)}
+    <div class="plotkey">${by.map((key,i)=>`<span style="--key:${colorsPlot[i]}">${styles()[key]}</span>`).join("")}</div>
+    ${btn("svg",t("下载图表","Save chart"),download+" SVG")}</div>
+    <div class="charts">${variables.map(plot).join("")}${variables.length===1?side:""}</div>
+    ${aboutScores()}`;
+  $("svg").onclick=()=>{
+    const charts=Array.from(document.querySelectorAll(".chart svg.plot"));
+    const height=90+charts.length*260;
+    const rows=charts.map((v,i)=>`<g transform="translate(10 ${90+i*260})">${txt(25,0,v.getAttribute("aria-label"),"start")}${v.innerHTML}</g>`).join("");
+    const file=svg(570,height,`<rect width="570" height="${height}" fill="white"/><style>text{font:12px sans-serif;fill:#172137}</style>${txt(25,20,network(s.site)+"   /   "+scope()[s.scope],"start")}${txt(25,40,method(id)+" ("+t("实线","solid")+") · "+method(compare)+" ("+t("虚线","dashed")+")","start")}${by.map((k,j)=>line(25+165*j,58,50+165*j,58,colorsPlot[j])+txt(56+165*j,62,styles()[k],"start")).join("")}${rows}`,network(s.site));
+    save(new Blob([file],{type:"image/svg+xml"}),s.site+"_"+id+"_"+compare+"_"+s.scope+".svg")
+  }
+}
+function sourceNote(id){
+  const text={
+    "20181101":t("无人机轨迹聚合为分方向的短路段。轨迹图按速度着色。","Drone tracks are aggregated over short directional segments. Track colors indicate speed."),
+    hk:t("方向检测器按事件时间对齐，数据发布有延迟。流量按有效秒数折算。","Directional detectors are aligned by event time. Publication can lag. Flow uses valid seconds."),
+    chicago:t("路段速度来自公交 GPS。样本车辆数不等同于道路流量。","Segment speeds come from bus GPS. Bus counts are not total traffic flow."),
+    metr:t("高速公路检测站。原数据没有绝对时标，按日内编号回放。","Freeway detectors. The source lacks absolute timestamps, so frames use within-day indices."),
+    "04":t("高速公路站位由历史记录推定。存在完全相同的速度序列。","Freeway station positions are inferred from history. Some speed series are duplicates."),
+    "08":t("高速公路检测站。84 号站有两个候选位置，部分速度序列重复。","Freeway detectors. Station 84 has two candidate positions. Some speed series are duplicates."),
+    bay:t("使用公布的高速站位。与 PeMS04 有同址站，观测年份不同。","Published freeway locations. Some stations overlap PeMS04 in a different year."),
+    sea:t("按里程近似定位。同一路线同里程的双向位置共用一个观测站。","Approximate milepost positions. Opposite directions at a common route and milepost share a station.")
+  };
+  return text[isAth(id)?sites[0]:id]
+}
+// Both maps use the same target mask, reporting period and estimator as Replay.
+const demo={view:'map',pct:5};
+async function preview(ticket){
+  const s=parse(demo),source=await loadFrame(s);
+  if(ticket!==revision)return;
+  const {d,inv}=source, geom=geometry(d);
+  const w=244,h=Math.round(w*geom.box[1]/geom.box[0]);
+  for(const [j,canvas] of Array.from($("sample").querySelectorAll("canvas")).entries()){
+    canvas.width=w*2;canvas.height=h*2;
+    const g=canvas.getContext("2d");
+    g.scale(2,2);g.lineCap="round";g.lineJoin="round";
+    const scale=line=>line.map(([x,y])=>[x*w,y*h]);
+    for(const l of geom.base)ink(g,scale(l),"#e5e9ee",.7);
+    const paths=geom.lines.map(scale);
+    for(const path of paths)ink(g,path,"#dce1e8",1.9);
+    for(let i=0;i<d.n;i++){
+      if(inv[i]>=0&&!j)continue;
+      const v=inv[i]<0?truth(d.start,i,0,source):estimate(d.start,i,0,source);
+      if(valid(v))ink(g,paths[i],ramp(v,d.vlim[0]),3.85)
+    }
+  }
+  $("sample").classList.add("ready");
+}
+function datasetSource(id){
+  const dcrnn="https://github.com/liyaguang/DCRNN";
+  const [name,url]={
+    "20181101":["pNEUMA","https://zenodo.org/records/10491409"],
+    hk:[t("香港运输署","Hong Kong Transport Department"),"https://data.gov.hk/en-data/dataset/hk-td-sm_4-traffic-data-strategic-major-roads"],
+    chicago:["Chicago Traffic Tracker","https://data.cityofchicago.org/d/4g9f-3jbs"],
+    metr:["METR-LA · DCRNN",dcrnn],
+    "04":["PeMS04 · ASTGNN","https://github.com/guoshnBJTU/ASTGNN/tree/main/data/PEMS04"],
+    "08":["PeMS08 · ASTGNN","https://github.com/guoshnBJTU/ASTGNN/tree/main/data/PEMS08"],
+    bay:["PEMS-BAY · DCRNN",dcrnn],
+    sea:["SEA-LOOP · KITS","https://github.com/Sam1224/KITS"]
+  }[isAth(id)?sites[0]:id];
+  return `<a class="dataset-source" href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`
+}
+
+function about(){
+  const steps=[
+    t("建立统一评测基准","Build a common benchmark"),
+    t("提出重建方法 TARA","Develop TARA for reconstruction"),
+    t("复现并对比先进方法","Compare with leading methods"),
+    t("预测短时交通变化","Forecast near-term changes"),
+    t("迁移到缺少调查数据的城市","Transfer to cities with limited survey data"),
+    t("优化观测布点","Optimize sensor placement")
+  ];
+  const milestones=[[0,2,t("已完成","Completed")],[2,3,t("进行中","In progress")],[3,6,t("后续研究","Planned")]];
+  const cap=t("稀疏观测","Sparse observations"),result=t("补全状态","Reconstructed state");
+  $("pane").innerHTML=`<div class="about">
+    <section class="feature">
+      <div class="statement">
+        <h1>${t("从稀疏观测<br>重建交通状态","Reconstructing traffic <br>from sparse observations")}</h1>
+        <p>${t("只在少数位置观测交通，我们能多准确地估计路网其他位置的速度、密度和流量？","With observations at just a few locations, how accurately can we estimate speed, density and flow across the rest of the network?")}</p>
+        <div class="actions"><button class="primary" data-example="athens">${icon("M6 4 19 12 6 20Z")}${t("查看回放","View replay")}</button>
+        <button data-view="networks">${t("浏览全部路网","Explore networks")} ${chevron}</button></div>
+      </div>
+      <figure class="example">
+        <button id="sample" data-example="athens" aria-label="${t("打开雅典回放","Open the Athens replay")}">
+          <span><canvas aria-label="${cap}"></canvas></span>
+          ${icon("M3 12h18m-7-7 7 7-7 7")}
+          <span><canvas aria-label="${result}"></canvas></span>
+        </button>
+      </figure>
+    </section>
+    <section class="story question">
+      <h2>${t("研究背景","Motivation")}</h2>
+      <div>
+        <p>${t("实时路况是交通管理和出行决策的重要依据。然而，常态化的交通观测往往覆盖有限，而大范围、高精度的观测又难以长期维持。","Real-time traffic information guides traffic management and travel decisions. Routine monitoring often covers only part of the network, while collecting precise measurements over a wide area can be difficult to sustain.")}</p>
+        <p>${t("不同道路的交通状态在时间和空间上往往存在关联。我们从覆盖较广的历史观测中学习这些关联，利用少数站点的实时读数重建未观测区域的交通状态。","Traffic conditions on different roads are often related across space and time. We learn these relationships from historical observations with broad coverage and use live readings from a few stations to reconstruct traffic conditions in unmonitored areas.")}</p>
+        <p>${t("我们还想知道，这些规律能否帮助预测接下来的路况？换一座城市，它们是否依然适用？如果只能设置少数观测站，布在哪里最有价值？","Can these patterns help us predict how traffic will change in the near term? Do they hold in other cities? If we can install only a few sensors, where would they be most informative?")}</p>
+      </div>
+    </section>
+    <section class="journey">
+      <h2>${t("研究路线","Research roadmap")}</h2>
+      <div class="roadmap">${milestones.map(([start,end,stage])=>`<div class="phase" style="--count:${end-start}"><h3>${stage}</h3><ol start="${start+1}">${steps.slice(start,end).map(label=>`<li>${label}</li>`).join("")}</ol></div>`).join("")}</div>
+    </section>
+  <div id="protocol">${aboutScores()}</div>
+  <h2>${t("数据来源","Data sources")}</h2>
+  ${table([t("数据集","Network"),t("来源","Source"),t("时间间隔","Interval"),t("报告期","Reporting period"),t("观测说明","Measurement notes")],sites.map(id=>`<tr><th><button data-site="${id}">${network(id)}</button></th><td>${datasetSource(id)}</td><td>${interval(id)}</td><td>${period(id)}</td><td>${sourceNote(id)}</td></tr>`))}
+  ${publicReplay?'<p class="fine">Replay excerpts from <a href="https://doi.org/10.1016/j.trc.2019.11.023">pNEUMA – open-traffic.epfl.ch</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, aggregated) and the Hong Kong Transport Department, <a href="https://data.gov.hk/en/terms-and-conditions">DATA.GOV.HK</a>. The Hong Kong SAR Government and relevant organisations retain intellectual property rights in their data.</p>':""}
+  <p class="fine">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></div>`
+}
+
+function saveFrame(){
+  halt();
+  const {d,seg,m}=data, s=state, n=s.frame;
+  const w=330,h=w*data.geom.box[1]/data.geom.box[0],W=5*(w+21)+36,H=h+232;
+  const png=document.createElement("canvas");png.width=W*2;png.height=Math.ceil(H*2);
+  const g=png.getContext("2d");g.scale(2,2);g.fillStyle="white";g.fillRect(0,0,W,H);
+  function write(x,y,text,size=16){g.font=size+'px "Segoe UI", "Microsoft YaHei UI", sans-serif';g.fillStyle="#141c30";g.fillText(text,x,y)}
+  write(26,35,"Traffic Field Benchmark    /    "+network(s.site)+"    /    "+field(s.field)+"    /    "+method(s.method),23);
+  write(26,64,[period(s.site),spanName(seg,d),d.ticks[n],styles()[s.style],s.pct+"%",scope()[s.scope],m.k+t(" 个站"," stations"),t("布点 ","Draw ")+(s.rep+1),s.seed?t("种子 ","Seed ")+s.seed:"",fmt(s.z,1)+"×",t("位置 ","Location ")+s.direction].filter(Boolean).join("    ·    "));
+  heads(d).forEach((h1,j)=>{
+    const x=26+j*(w+21);
+    write(x,100,h1+"   "+$("n"+j).textContent);
+    g.save();g.translate(x,116);g.beginPath();g.rect(0,0,w,h);g.clip();drawPanel(g,w,h,j,2);g.restore()
+  });
+  Array.from(document.querySelectorAll(".legends > span")).forEach((el,i)=>{
+    const x=26+i*416, y=h+150;
+    write(x,y,el.firstChild.textContent+"  "+el.querySelector("i").textContent);
+    const pal=[colors,colors,errors];
+    if(!d.track&&i===0)pal[0]=d.actual?buses:changes;
+    const grad=g.createLinearGradient(x+160,0,x+290,0);
+    const c=i===0&&!d.track?pal[0]:i===el.parentElement.querySelectorAll(":scope > span").length-1?errors:colors;
+    c.forEach((v,j)=>grad.addColorStop(j/(c.length-1),v));g.fillStyle=grad;g.fillRect(x+160,y-11,130,10);
+    write(x+300,y,el.lastChild.textContent)
+  });
+  write(26,h+180,t("仅观测站速度与有效位是实时输入。灰色为未选或缺测。误差只在配对位置计算。","Only observed speeds and availability are live inputs. Gray marks excluded or missing readings. Errors use paired observations."));
+  write(26,h+208,d.credit,14);
+  png.toBlob(b=>save(b,[s.site,s.method,s.field,shapeKey(s),s.scope,s.seed,n].join("_")+".png"))
+}
+function bind(){
+  document.addEventListener("change",e=>{
+    const key=e.target.id,v=e.target.value;
+    if(key==="span"){go({frame:+v});return}
+    if(key==="direction"){selectDirection(data.d.ids.indexOf(v));return}
+    if(key==="network"){go({site:v});return}
+    if(key==="rate"){const resume=running();halt();state.rate=+v;sync();if(resume)play();return}
+    if(["method","field","style","pct","scope","rep","seed","summary","plotMethod","compare"].includes(key))go({[key]:v})
+  });
+  document.addEventListener("click",async e=>{
+    const el=e.target.closest("button,[data-site],[data-watch],[data-setting],[data-t]");
+    if(!el||!state)return;
+    const v=el.dataset;
+    if(v.intro){await go({view:"about"});$("protocol")?.scrollIntoView();return}
+    if(v.example){window.scrollTo(0,0);await render({...demo,lang:english?"en":"zh"},true);return}
+    if(v.panelView){go({panel:v.panelView});return}
+    if(v.view){go({view:v.view});return}
+    if(v.t){halt();frame(v.t);return}
+    if(v.order){go({order:v.order});return}
+    if(v.site){go({site:v.site,view:"table"});return}
+    if(v.watch){go({view:"map",method:localMethod(v.watch),field:state.order==="main"?state.field:state.order});return}
+    if(v.setting){const [style,pct]=v.setting.split("/");go({style,pct,view:"table",order:v.metric||"main",summary:"cell"});return}
+    switch(el.id){
+      case "language": await render({...state,lang:english?"zh":"en"},true);break;
+      case "share":
+        halt();sync();
+        try{await navigator.clipboard.writeText(location.href);message(t("已复制当前链接","Link copied"))}
+        catch{message(t("请复制地址栏链接。","Copy the URL in your address bar."))}break;
+      case "play":play();break;
+      case "prev":case "next":halt();frame(state.frame+(el.id==="prev"?-1:1));break;
+      case "plus":zoom(state.z*1.5);break;
+      case "minus":zoom(state.z/1.5);break;
+      case "locate":locate();break;
+      case "reset":zoom(1);break;
+      case "framepng":saveFrame();break;
+    }
+  });
+  window.addEventListener("popstate",()=>render(read()));
+  window.addEventListener("resize",()=>{layers.clear();paint()});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&e.target.hasAttribute("data-setting"))e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    if(e.code==="Space"&&e.target===document.body&&state?.view==="map"){e.preventDefault();play()}
+  });
+}
+async function init(){
+  english=!!publicReplay||(read().lang||(portable?"en":"zh"))==="en";
+  UI={paint,drawTime,sync,static:portable,get mapNote(){return t("精细底图暂不可用。","Showing the base map only.")}};
+  if(location.protocol==="file:"){fail(new Error(t("请通过本机服务打开。","Open through a local HTTP server.")));return}
+  try{
+    app=await get(portable?"data/benchmark.json":"data/app.json.gz");
+    bind();await render(read())
+  }catch(e){fail(e)}
+}
+init()
+})();</script>
+</body>
+</html>
