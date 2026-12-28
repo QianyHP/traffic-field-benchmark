@@ -1,15 +1,5 @@
-![Traffic Field Benchmark](banner.svg)
+# Traffic Field Benchmark
 
-[Explore the benchmark](https://qianyhp.github.io/traffic-field-benchmark/) · [Replay Athens](https://qianyhp.github.io/traffic-field-benchmark/?view=map&site=20181101&pct=5) · [Compare networks](https://qianyhp.github.io/traffic-field-benchmark/?view=networks)
+[Open the benchmark](https://trafficfield.github.io/) or visit the [current repository](https://github.com/trafficfield/trafficfield.github.io).
 
-How much of a traffic network can we reconstruct from a few speed sensors?
-
-Compare methods across eight networks, five observation budgets and three sensor layouts. The interactive replay uses short, precomputed excerpts from Athens and Hong Kong. Scores cover the full evaluation periods. Research is ongoing and the reported periods have been examined during development.
-
-This repository contains the website and its display data only.
-
-### Data credits
-
-- Data source: pNEUMA – open-traffic.epfl.ch. [Barmpounakis and Geroliminis](https://doi.org/10.1016/j.trc.2019.11.023), [dataset](https://zenodo.org/records/10491409), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tracks were rasterized and aggregated into directional segments and time intervals.
-- [Hong Kong Transport Department](https://data.gov.hk/en-data/dataset/hk-td-sm_4-traffic-data-strategic-major-roads), Government of the Hong Kong Special Administrative Region, [DATA.GOV.HK](https://data.gov.hk/en/terms-and-conditions). Readings were aggregated into five-minute intervals. The Government and relevant organisations retain intellectual property rights in their data.
-- Map geometry derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). See the website for the remaining benchmark sources.
+This address redirects existing links to the new site.
