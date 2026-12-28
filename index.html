@@ -44,7 +44,7 @@ small,.fine{font-size:12.5px;color:var(--sub)}
 #tabs button[aria-current=page]{font-weight:650}
 #tabs button[aria-current=page]:after{position:absolute;inset:auto 0 -1px;height:3px;content:"";background:var(--accent)}
 .right{margin-left:auto;gap:15px;font-size:13px}
-#share,.subheading>button,#csv,#locate{box-shadow:0 1px 2px #18284909;border:1px solid #cfd6e1;padding:7px 12px;white-space:nowrap}
+.subheading>button,#csv,#locate{box-shadow:0 1px 2px #18284909;border:1px solid #cfd6e1;padding:7px 12px;white-space:nowrap}
 #language{font-weight:500}
 #content{min-height:calc(100vh - 180px);outline:none}
 #intro{display:flex;gap:12px;justify-content:space-between;align-items:flex-end;padding:30px 0 25px}
@@ -159,6 +159,7 @@ details[open] summary:after{content:"−"}
 .analysis p,.explain p{font-size:13px;line-height:1.65;color:var(--sub)}
 .source{margin-top:22px}
 .source a,#credits button{color:inherit}
+#credits a{color:inherit;text-decoration:none}#credits a:hover{text-decoration:underline}
 #credits{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--sub);padding-block:24px;margin-top:32px;border-top:1px solid var(--line)}
 .table-head,.subheading{padding:25px 0 15px}
 .table-head span{font-weight:400;letter-spacing:0;font-size:13px;color:var(--sub)}
@@ -271,7 +272,6 @@ tbody td.best{font-weight:700;color:var(--accent)}
 }
 @media(max-width:1040px){
   .wrap{padding-inline:22px}
-  #share span{display:none}
   .topline{gap:18px}
   #tabs{gap:13px;font-size:13px}
   .brand{font-size:20px}
@@ -323,7 +323,6 @@ tbody td.best{font-weight:700;color:var(--accent)}
   .wrap{padding-inline:16px}
   .brand{font-size:clamp(15px,4.7vw,20px)}
   #tabs{gap:12px;font-size:12.5px}
-  #share{box-shadow:none;border:0;padding-inline:4px}
   .right{font-size:12px}
   #intro h1{font-size:22px}
   .switch button{font-size:12.5px;padding:5px 11px}
@@ -384,7 +383,7 @@ tbody td.best{font-weight:700;color:var(--accent)}
   <path fill="#ff7433" d="M26.5 41.5L42.5 29L46 30V37Q46 46 37 46H29Z"/>
 </svg><span class="word">Traffic Field</span> <span class="light">Benchmark</span></a>
       <nav id="tabs"></nav>
-      <div class="right"><button id="language" type="button"></button><button id="share" type="button"></button></div>
+      <div class="right"><button id="language" type="button"></button></div>
     </div>
   </header>
   <main class="wrap" id="content" tabindex="-1">
@@ -719,7 +718,6 @@ const interval=id=>{const v=app.sites[id].seconds;return v<60?v+t(" 秒"," s"):v
 const spanName=(s,d)=>d.track?s.clip.slice(-4,-2)+":"+s.clip.slice(-2):s.clip+(s.gapBefore||s.gapAfter?" · "+d.ticks[s.first]+"–"+d.ticks[s.last]:"");
 const scoreName=id=>({vkq:"D₃",vq:"Dᵥq",v:t("速度 RMSE","Speed RMSE")})[app.sites[id].fields];
 const icon=(d)=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const linkIcon=icon("M10 13a5 5 0 0 0 7.2.2l3.2-3.4a5 5 0 0 0-7.1-7L11.5 5M14 11a5 5 0 0 0-7.2-.2l-3.2 3.4a5 5 0 0 0 7.1 7l1.8-2.2");
 const download=icon("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5");
 const chevron=icon("m10 6 6 6-6 6");
 const btn=(id,text,content=text)=>`<button id="${id}" title="${esc(text)}" aria-label="${esc(text)}">${content}</button>`;
@@ -776,8 +774,6 @@ function chrome(){
   $("intro").hidden=map||about;
   $("content").dataset.page=s.view;
   $("tabs").ariaLabel=t("导航","Navigation");
-  $("share").innerHTML=linkIcon+"<span>"+t("复制链接","Copy link")+"</span>";
-  $("share").ariaLabel=t("复制链接","Copy link");
   $("language").hidden=!!publicReplay;
   $("language").textContent=t("English","中文");
   $("language").lang=t("en","zh-Hans"); label("skip",t("跳到结果","Skip to results"));
@@ -798,7 +794,7 @@ function chrome(){
   $("controls").hidden=about;
   $("controls").innerHTML=filters.join("");
   region("methodNote",map?explainMethod(s):"");
-  $("credits").innerHTML=`<span>Traffic Field Benchmark</span>${about?"":`<button data-intro="protocol">${t("评测方法与数据来源","Evaluation and data sources")} ↗</button>`}`;
+  $("credits").innerHTML=`<span>Traffic Field Benchmark · <a href="https://qianyhp.github.io/">Haopeng Deng</a></span>${about?"":`<button data-intro="protocol">${t("评测方法与数据来源","Evaluation and data sources")} ↗</button>`}`;
   if(plot){
     const tabs=Object.entries(panels()).map(([key,v])=>`<button data-panel-view="${key}" aria-pressed="${key===s.panel}">${v}</button>`).join("");
     heading(menu().plots,"",`<div class="switch">${tabs}</div>`);
@@ -1485,10 +1481,6 @@ function bind(){
     if(v.setting){const [style,pct]=v.setting.split("/");go({style,pct,view:"table",order:v.metric||"main",summary:"cell"});return}
     switch(el.id){
       case "language": await render({...state,lang:english?"zh":"en"},true);break;
-      case "share":
-        halt();sync();
-        try{await navigator.clipboard.writeText(location.href);message(t("已复制当前链接","Link copied"))}
-        catch{message(t("请复制地址栏链接。","Copy the URL in your address bar."))}break;
       case "play":play();break;
       case "prev":case "next":halt();frame(state.frame+(el.id==="prev"?-1:1));break;
       case "plus":zoom(state.z*1.5);break;
